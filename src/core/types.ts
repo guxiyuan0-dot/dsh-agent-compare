@@ -128,6 +128,10 @@ export interface CheckResult {
 export interface StageError {
   readonly stage: CandidateStage
   readonly message: string
+  /** Original runtime error class, when available. */
+  readonly name?: string
+  /** OS/runtime error code, when available (for example ENOSPC or EACCES). */
+  readonly code?: string
 }
 
 export interface InstallFailure {

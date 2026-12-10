@@ -527,11 +527,13 @@ export class Comparer {
         c.stage = 'cancelled'
       } else {
         c.stage = 'failed'
-        c.error = { stage: error instanceof StageFailure ? error.stage : stage, message: String((error as Error).message ?? error).slice(0, 2000) }
+        const cause = error instanceof Error ? error : new Error(String(error))
+        const code = (error as NodeJS.ErrnoException | undefined)?.code
+        c.error = { stage: error instanceof StageFailure ? error.stage : stage, message: cause.message.slice(0, 2000), ...(cause.name !== 'Error' ? { name: cause.name } : {}), ...(typeof code === 'string' ? { code: code.slice(0, 200) } : {}) }
       }
       if (error instanceof ProcessStopError) {
         c.stopUnconfirmed = true
-        c.error = { stage, message: error.message }
+        c.error = { stage, message: error.message, name: error.name }
       }
       for (const t of Object.values(c.timings)) if (t && t.endedAt === undefined) t.endedAt = Date.now()
       await this.stopPreview(lr, c.label)

@@ -101,11 +101,11 @@ const candidate = shape({
   patchFile: optional(absolutePath), patchSha256: optional(sha256), patchStats: optional(shape({ files: count(), insertions: count(), deletions: count(), binary: count() })),
   touchedFiles: optional(paths), candidateCommit: optional(gitObject), candidateTree: optional(gitObject), acceptanceTouched: optional(array(text())), dependencyChange: optional(boolean),
   install: optional(install),
-  verificationHistory: optional(array(shape({ recordedAt: count(), durationMs: optional(count()), install: optional(install), checks: optional(array(check, 256)), error: optional(shape({ stage, message: text() })) }), 100)),
+  verificationHistory: optional(array(shape({ recordedAt: count(), durationMs: optional(count()), install: optional(install), checks: optional(array(check, 256)), error: optional(shape({ stage, message: text(), name: optional(text(200)), code: optional(text(200)) })) }), 100)),
   execution: optional(shape({ enforcement: oneOf('full', 'partial', 'unknown') })), checks: optional(array(check, 256)), checkedTree: optional(gitObject), drift: optional(paths),
   preview: optional(preview), result: optional(oneOf('answer', 'files')), previewNote: optional(text(4000)), screenshot: optional(absolutePath), mobileScreenshot: optional(absolutePath),
   verdict: optional(shape({ eligible: boolean, reasons: array(text(), 10000), warnings: array(text(), 10000) })),
-  timings: dictionary(timing, stage), error: optional(shape({ stage, message: text() })), stopUnconfirmed: optional(boolean),
+  timings: dictionary(timing, stage), error: optional(shape({ stage, message: text(), name: optional(text(200)), code: optional(text(200)) })), stopUnconfirmed: optional(boolean),
 })
 const adoption = shape({
   label, mode: oneOf('worktree', 'branch', 'folder'), exportPath: optional(absolutePath), exportDigests: optional(dictionary(sha256, repositoryPath)), state: oneOf('rehearsing', 'blocked', 'writing', 'reverting', 'adopted', 'needs-attention', 'rolled-back', 'needs-recovery', 'reverted'),

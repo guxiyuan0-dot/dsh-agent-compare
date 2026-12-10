@@ -61,6 +61,20 @@ describe('blind public evidence', () => {
     r.candidates[0]!.error = { stage: 'sealing', message: '超出生成时间预算（5 分钟）时还没有改动任何文件。' }
     expect(publicView(r).candidates[0]?.error?.message).toBe('超出生成时间预算（5 分钟）时还没有改动任何文件。')
   })
+  it('shows safe technical error fields before reveal without exposing candidate-specific diagnostics', () => {
+    const r = record()
+    r.candidates[0]!.error = { stage: 'sealing', name: 'Error', code: 'ENOSPC', message: 'ENOSPC: no space left on device' }
+    const error = publicView(r).candidates[0]?.error
+    expect(error).toEqual({ stage: 'sealing', name: 'Error', code: 'ENOSPC', message: '磁盘空间不足，操作无法完成。' })
+    r.candidates[0]!.error = { stage: 'sealing', name: 'identity-canary', code: 'EACCES', message: 'EACCES: permission denied\nAgent 的说明：identity-canary' }
+    const masked = publicView(r).candidates[0]?.error
+    expect(masked?.name).toBeUndefined()
+    expect(masked?.code).toBe('EACCES')
+    expect(masked?.message).toBe('文件或目录访问权限不足。')
+    expect(JSON.stringify(masked)).not.toContain('identity-canary')
+    r.revealedAt = 100; r.state = 'revealed'
+    expect(publicView(r).candidates[0]?.error?.message).toContain('identity-canary')
+  })
   it('names a model service failure before the reveal and keeps the service words for after it', () => {
     const r = record(); r.candidates[0]!.error = { stage: 'generating', message: `${MODEL_FAILURE}\n模型服务返回：SERVER · 500: identity-canary is overloaded` }
     expect(publicView(r).candidates[0]?.error).toEqual({ stage: 'generating', message: `${MODEL_FAILURE}服务的原始返回在揭晓后显示。` })
