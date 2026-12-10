@@ -36,6 +36,8 @@ export interface PublicCandidate {
     readonly install?: Candidate['install'];
     readonly verificationHistory?: Candidate['verificationHistory'];
     readonly canRetryVerification: boolean;
+    /** The failure was a project command that could not be found, so installing a runtime may let a retry pass. */
+    readonly commandMissing?: true;
     readonly hasScreenshot: boolean;
     readonly hasMobileScreenshot: boolean;
     readonly generation?: Candidate['generation'];

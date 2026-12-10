@@ -82,6 +82,8 @@ dsh plugin --profile web add dsh-agent-compare
 
 **更新后请完整重启。** 桌面版需要完全退出 DSH 后重新打开；Web 版重启对应的 DSH 服务后刷新页面。只刷新界面可能仍在使用旧后台；版本不一致时界面会提示重启。
 
+**首次运行项目检查。** Vite 和其他 Node 项目需要 Node.js。打开 A|B 后，插件会检查项目所需的 npm、pnpm 或 Yarn；找不到时可点「一键安装运行环境」，插件会下载 Node.js 24.23.0（先试国内镜像 npmmirror，再试 nodejs.org），按代码里内置的官方 SHA-256 校验后保存在 AgentCompare 私有目录，pnpm 和 Yarn 由其中的 Corepack 按项目声明的版本提供。不修改系统 PATH 或 DSH 自带运行时。Desktop 安装在本机；Web 安装在运行 DSH 的服务器。按钮旁会先写明要装的版本和实际目录（默认 `~/.dsh/agent-compare/node/24.23.0`）。系统里能找到项目所需包管理器时不会用它，项目照旧在系统环境里运行；已有可用包管理器、静态网页和纯文件比较都不会出现这一步。不再需要时，删除 AgentCompare 目录下的 `node` 文件夹即可，插件不会自动清理它。
+
 <details>
 <summary>从源码构建并安装</summary>
 

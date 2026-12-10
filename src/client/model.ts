@@ -17,6 +17,9 @@ export interface ProjectSetup {
   script?: 'dev' | 'start'
   packageNote?: string
   canEnableGit?: boolean
+  /** The package manager is missing; the private Node.js install would provide it here. */
+  runtimeInstall?: { version: string; path: string }
+  runtimeVersion?: string
   reason?: string
   warning?: string
 }
@@ -57,6 +60,7 @@ export interface Cand {
   progress?: { steps: number; lastAction?: string; lastActivityAt: number; tokens?: number }
   salvageable?: boolean
   canRetryVerification?: boolean
+  commandMissing?: boolean
   install?: { failure?: InstallFailure; frozen: boolean; runtime?: VerificationRuntime; prewarmed?: boolean; durationMs?: number }
   verificationHistory?: VerificationAttempt[]
   canReopenPreview?: boolean

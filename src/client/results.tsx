@@ -191,11 +191,42 @@ export function ProjectNotes({ project, sessionId, call, onChanged, disabled }: 
     else if (project.profile === 'static') notes.push(t("静态网页：直接打开 HTML 页面，不安装依赖。"))
     else if (project.profile === 'files') notes.push(t("这个目录没有可运行的网页项目：比较各版的回答和写出的文件。"))
   }
-  if (notes.length === 0 && !project.packageNote && !project.canEnableGit) return null
+  if (notes.length === 0 && !project.packageNote && !project.canEnableGit && !project.runtimeInstall && !project.runtimeVersion) return null
   return <div className="ac-project-notes" role="note">
     {notes.map(note => <p key={note} className="ac-info">{note}</p>)}
+    {project.runtimeInstall && <ManagedNodeSetup install={project.runtimeInstall} sessionId={sessionId} call={call} onInstalled={onChanged} disabled={disabled} />}
+    {project.runtimeVersion && <p className="ac-info">{t("使用插件自带的 Node.js {0}。", { 0: project.runtimeVersion })}</p>}
     {project.packageNote && <p className="ac-info">{t("package.json 暂时无法使用，这次不安装依赖：")}<Diagnostic text={project.packageNote} /></p>}
     {project.canEnableGit && <EnableGit sessionId={sessionId} folder={project.path} call={call} onEnabled={onChanged} disabled={disabled} />}
+  </div>
+}
+
+/** One click installs the private Node.js runtime; the download shows its progress. */
+function ManagedNodeSetup({ install: plan, sessionId, call, onInstalled, disabled }: { install: { version: string; path: string }; sessionId: string; call: Call; onInstalled: () => void; disabled: boolean }): React.ReactElement {
+  const [state, setState] = useState<{ kind: 'idle' } | { kind: 'installing'; received?: number; total?: number } | { kind: 'error'; message: string }>({ kind: 'idle' })
+  const installing = state.kind === 'installing'
+  useEffect(() => {
+    if (!installing) return
+    const timer = setInterval(() => {
+      call<{ received?: number; total?: number }>('nodeInstallProgress', { sessionId })
+        .then(value => setState(current => current.kind === 'installing' ? { kind: 'installing', ...value } : current), () => undefined)
+    }, 1000)
+    return () => clearInterval(timer)
+  }, [installing, call, sessionId])
+  const install = (): void => {
+    setState({ kind: 'installing' })
+    call<{ version: string }>('installNode', { sessionId })
+      .then(() => { setState({ kind: 'idle' }); onInstalled() }, (error: Error) => setState({ kind: 'error', message: error.message }))
+  }
+  const mb = (bytes: number): string => (bytes / 1024 / 1024).toFixed(0)
+  const label = state.kind !== 'installing' ? (state.kind === 'error' ? t("重试安装") : t("一键安装运行环境"))
+    : state.received === undefined ? t("正在准备…")
+    : state.total ? t("正在下载 {0} / {1} MB…", { 0: mb(state.received), 1: mb(state.total) }) : t("正在下载 {0} MB…", { 0: mb(state.received) })
+  return <div className="ac-enable-git" role="group" aria-label={t("运行环境")}>
+    <p>{t("还差一步：这个项目需要 Node.js 运行环境。点按钮一键安装（约 40–60 MB），装好后 npm、pnpm 和 Yarn 项目都能运行；只保存在插件自己的文件夹，不改系统设置。")}</p>
+    <p className="ac-info">{t("将安装 Node.js {0} 到：", { 0: plan.version })}<code style={{ overflowWrap: 'anywhere' }}>{plan.path}</code></p>
+    <button type="button" className="ac-btn primary sm" disabled={disabled || installing} onClick={install}>{label}</button>
+    {state.kind === 'error' && <p className="ac-feedback" role="alert"><Diagnostic text={state.message} /></p>}
   </div>
 }
 
