@@ -352,7 +352,7 @@ export function Whale({ stage, level, steps, caption, action, waiting }: { stage
     <button type="button" className="ac-whale" tabIndex={-1} aria-hidden="true" title={t('小鲸鱼，戳一下试试')} onClick={poke}>
       <span ref={lean} className="ac-whale-lean">
         <WhaleFace stage={stage} spark={spark} waiting={waiting}/>
-        <svg viewBox="143.6 6.6 26.4 23.4" width="150" height="133" aria-hidden="true">
+        <svg className="ac-whale-mark" viewBox="143.6 6.6 26.4 23.4" width="150" height="133" aria-hidden="true">
           <defs>
             <clipPath id={`${uid}m`}><path d={MARK} /></clipPath>
             {/* DeepSeek blue, with a lighter band only at the surface. */}
