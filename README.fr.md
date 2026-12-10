@@ -98,7 +98,7 @@ npm pack
 Cette commande installe l’archive dans le profil Web `web`.
 
 ```bash
-dsh plugin --profile web add ./dsh-agent-compare-3.6.1.tgz
+dsh plugin --profile web add ./dsh-agent-compare-3.6.5.tgz
 ```
 
 </details>
@@ -147,7 +147,7 @@ Sur mobile, choisissez le style de chaque version à partir des aperçus. Sur or
 
 </details>
 
-- **Verre liquide bleu.** Des surfaces distinctes séparent les réglages, les versions et la révision. Quand la réduction des animations est activée, le choix et la révélation apparaissent immédiatement.
+- **Des lignes accordées à DSH.** Les réglages, les versions et la révision reposent à plat sur le fond de DSH, chacun délimité par un filet fin ; les actions principales ont une teinte bleu clair et la version choisie un contour bleu plus marqué. Quand la réduction des animations est activée, le choix et la révélation apparaissent immédiatement.
 - **Un gros poisson vous tient compagnie.** Une baleine bleue DeepSeek par version se remplit d'eau bleue à mesure qu'elle avance, pendant que deux lumières parcourent son bord. Des pensées montent au-dessus de sa tête ; une pichenette et elle répond, encore et elle tourne, vacille et éclabousse.
 - **Commencer par la dernière action.** Pendant la génération, l’en-tête de la carte indique l’action la plus récente. Ouvrez les étapes pour consulter les réflexions, les appels aux outils et les durées enregistrées.
 - **Réponse et résultat à égalité.** Une réponse s'affiche seule ; une page partage la carte avec sa réponse, et quand une version est mise en avant, la réponse est à gauche de la page.
@@ -264,6 +264,8 @@ La [CI](https://github.com/lijiaqi-AI-Product-Manager/dsh-agent-compare/actions/
 <a id="whats-new"></a>
 
 ## Nouveautés par version
+
+**3.6.5** · Quand un projet Node ne trouve pas npm, pnpm ou Yarn, les réglages A|B peuvent installer en un clic un Node.js 24.23.0 privé, en indiquant d'abord la version et le dossier ; les projets dont le système fournit déjà le gestionnaire de paquets fonctionnent comme avant. Le panneau de comparaison est dessiné avec des lignes accordées à DSH, et les actions principales ont une teinte bleu clair. Merci à @Ares-hl pour ces contributions.
 
 **3.6.1** · Quand une comparaison ne peut pas démarrer, la barre A|B en donne la raison au lieu de laisser le brouillon sans message. L’exemple intégré et les projets avec des dépendances locales empaquetées installent à l’avance, et la vérification de page cesse d’attendre dès qu’une page a échoué. Un service de modèle en échec persistant est signalé comme tel, avec ses nouvelles tentatives automatiques. Les copies d’un projet supprimé ou déplacé peuvent être libérées depuis l’espace des copies, et l’historique signale ces comparaisons.
 
