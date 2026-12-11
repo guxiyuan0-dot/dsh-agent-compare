@@ -501,15 +501,37 @@ try {
   await open('judging')
   const shortPreview = page.locator('.ac-card[data-label="A"] iframe')
   const shortSearch = shortPreview.contentFrame().getByRole('searchbox')
-  const field = await shortSearch.evaluate(input => input.getBoundingClientRect().toJSON())
-  const point = await shortPreview.evaluate(async (iframe, field) => {
+  // Scroll first and measure afterwards: a rectangle taken before scrolling goes
+  // stale when the page inside the frame moves, and the click then lands on another element.
+  await shortSearch.evaluate(input => input.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'instant' }))
+  await shortPreview.evaluate(async iframe => {
     iframe.parentElement.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'instant' })
     await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))
-    const rect = iframe.getBoundingClientRect()
-    const x = rect.left + (field.left + field.width / 2) * rect.width / iframe.clientWidth
-    const y = rect.top + (field.top + field.height / 2) * rect.height / iframe.clientHeight
-    return { x, y, reachable: document.elementFromPoint(x, y) === iframe }
-  }, field)
+  })
+  // The fitted preview is scaled; wait until two readings agree so a scale or
+  // scroll still settling cannot move the input away from the clicked point.
+  let point
+  let previous
+  for (let attempt = 0; attempt < 20; attempt++) {
+    // The input must be what sits under its own centre inside the frame, and the
+    // frame must be what sits under that point in the conversation.
+    const field = await shortSearch.evaluate(async input => {
+      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+      const box = input.getBoundingClientRect()
+      return { left: box.left, top: box.top, width: box.width, height: box.height, own: input.ownerDocument.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2) === input }
+    })
+    point = await shortPreview.evaluate((iframe, field) => {
+      const rect = iframe.getBoundingClientRect()
+      const x = rect.left + (field.left + field.width / 2) * rect.width / iframe.clientWidth
+      const y = rect.top + (field.top + field.height / 2) * rect.height / iframe.clientHeight
+      return { x, y, own: field.own, reachable: document.elementFromPoint(x, y) === iframe }
+    }, field)
+    const settled = previous !== undefined && Math.abs(previous.x - point.x) < 0.5 && Math.abs(previous.y - point.y) < 0.5
+    if (settled && point.own && point.reachable) break
+    previous = point
+    await page.waitForTimeout(100)
+  }
+  check(point.own, 'the preview input must be visible inside its own frame before it is clicked')
   check(point.reachable, 'the sticky action bar must leave the scrolled preview input reachable in a short window')
   await page.mouse.click(point.x, point.y)
   await page.keyboard.type('Visible preview input')
@@ -1553,6 +1575,25 @@ try {
   check(await three.locator('.ac-grid > .ac-card').count() === 3, 'three versions are shown')
   check(await three.getByRole('button', { name: '改选 A', exact: true }).isVisible() && await three.getByRole('button', { name: '改选 B', exact: true }).isVisible(), 'after the reveal any other finished version can be picked instead')
   check((await three.textContent()).includes('3 版，同一模型、不同风格。'), 'the record says how many versions were compared')
+
+  // DSH sets the document scheme independently of the OS preference.
+  for (const [hostScheme, systemScheme] of [['dark', 'light'], ['light', 'dark']]) {
+    await open('history', `&theme=${hostScheme}`)
+    await page.emulateMedia({ colorScheme: systemScheme })
+    await page.evaluate(scheme => { document.documentElement.style.colorScheme = scheme }, hostScheme)
+    const nativeOptions = await page.locator('.ac-history-controls select').first().evaluate(select => {
+      const reference = document.createElement('span')
+      reference.style.color = 'FieldText'
+      reference.style.backgroundColor = 'Field'
+      document.body.append(reference)
+      const native = getComputedStyle(reference)
+      const option = getComputedStyle(select.options[0])
+      const matches = option.color === native.color && option.backgroundColor === native.backgroundColor
+      reference.remove()
+      return matches
+    })
+    check(nativeOptions, `native options must follow the ${hostScheme} host scheme with a ${systemScheme} system preference`)
+  }
 
   for (const theme of ['light', 'dark']) for (const state of ['compose', 'running', 'judging', 'install-failure', 'retrying', 'revealed', 'recovery', 'undo-recovery', 'history', 'history-damaged', 'foreign', 'old-owner', 'retained', 'mixed-preview', 'interrupted-peer', 'folder', 'folder-answer', 'project-answers', 'four', 'four-open', 'three-revealed']) {
     await open(state, `&theme=${theme}`)

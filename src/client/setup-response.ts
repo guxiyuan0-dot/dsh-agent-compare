@@ -26,7 +26,8 @@ export function setupResponse(value: unknown): Setup {
   }
   if (project !== undefined && (!isRecord(project) || typeof project.path !== 'string' ||
     typeof project.supported !== 'boolean' || !optionalText(project.reason) ||
-    !optionalText(project.warning) || !optionalText(project.packageNote))) {
+    !optionalText(project.warning) || !optionalText(project.packageNote) ||
+    (project.runtimeInstall !== undefined && (!isRecord(project.runtimeInstall) || typeof project.runtimeInstall.version !== 'string' || typeof project.runtimeInstall.path !== 'string')) || !optionalText(project.runtimeVersion))) {
     throw new Error("宿主返回的模型与项目信息不完整。")
   }
   return setup

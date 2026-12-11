@@ -8,8 +8,8 @@
 
 # 鲸挑细选 · Agent Compare
 
-[![GitHub Star 数 · 572](https://raw.githubusercontent.com/lijiaqi-AI-Product-Manager/dsh-agent-compare/main/assets/statistics/github-stars.svg)](https://github.com/lijiaqi-AI-Product-Manager/dsh-agent-compare/stargazers)
-[![npm 累计下载请求 · 486,846](https://raw.githubusercontent.com/lijiaqi-AI-Product-Manager/dsh-agent-compare/main/assets/statistics/npm-total-highlight.svg)](https://www.npmjs.com/package/dsh-agent-compare)
+[![GitHub Star 数 · 581](https://raw.githubusercontent.com/lijiaqi-AI-Product-Manager/dsh-agent-compare/main/assets/statistics/github-stars.svg)](https://github.com/lijiaqi-AI-Product-Manager/dsh-agent-compare/stargazers)
+[![npm 累计下载请求 · 534,577](https://raw.githubusercontent.com/lijiaqi-AI-Product-Manager/dsh-agent-compare/main/assets/statistics/npm-total-highlight.svg)](https://www.npmjs.com/package/dsh-agent-compare)
 [![DSH插件市场下载榜 · 工作流与自动化第 1 名](https://raw.githubusercontent.com/lijiaqi-AI-Product-Manager/dsh-agent-compare/main/assets/statistics/dsh-market-workflow-download.svg)](https://dshmarket.com/zh/categories/workflow/)
 
 [![dsh.so · 周下载榜 #7](https://raw.githubusercontent.com/lijiaqi-AI-Product-Manager/dsh-agent-compare/main/assets/statistics/dshso-weekly-download-rank.svg)](https://www.dsh.so/artifact/dsh-agent-compare/)
@@ -82,6 +82,8 @@ dsh plugin --profile web add dsh-agent-compare
 
 **更新后请完整重启。** 桌面版需要完全退出 DSH 后重新打开；Web 版重启对应的 DSH 服务后刷新页面。只刷新界面可能仍在使用旧后台；版本不一致时界面会提示重启。
 
+**首次运行项目检查。** Vite 和其他 Node 项目需要 Node.js。打开 A|B 后，插件会检查项目所需的 npm、pnpm 或 Yarn；找不到时可点「一键安装运行环境」，插件会下载 Node.js 24.23.0（先试国内镜像 npmmirror，再试 nodejs.org），按代码里内置的官方 SHA-256 校验后保存在 AgentCompare 私有目录，pnpm 和 Yarn 由其中的 Corepack 按项目声明的版本提供。不修改系统 PATH 或 DSH 自带运行时。Desktop 安装在本机；Web 安装在运行 DSH 的服务器。按钮旁会先写明要装的版本和实际目录（默认 `~/.dsh/agent-compare/node/24.23.0`）。系统里能找到项目所需包管理器时不会用它，项目照旧在系统环境里运行；已有可用包管理器、静态网页和纯文件比较都不会出现这一步。不再需要时，删除 AgentCompare 目录下的 `node` 文件夹即可，插件不会自动清理它。
+
 <details>
 <summary>从源码构建并安装</summary>
 
@@ -98,7 +100,7 @@ npm pack
 ```
 
 ```bash
-dsh plugin --profile web add ./dsh-agent-compare-3.6.1.tgz
+dsh plugin --profile web add ./dsh-agent-compare-3.6.5.tgz
 ```
 
 </details>
@@ -154,7 +156,7 @@ dsh plugin --profile web add ./dsh-agent-compare-3.6.1.tgz
 
 </details>
 
-- **蓝色液态玻璃。** 设置栏、候选卡和审阅区用不同层次的蓝色玻璃区分。系统开启减少动效时，选择和揭晓会直接切换。
+- **与 DSH 一致的线条风格。** 设置栏、候选卡和审阅区平铺在 DSH 自己的背景上，各用一条细线勾出轮廓；主操作带淡蓝底色，选中的版本用更醒目的蓝色线框标出。系统开启减少动效时，选择和揭晓会直接切换。
 - **大肥鱼陪你等。** 每版一条 DeepSeek 蓝鲸，随进度注入蓝色的水，两道光沿轮廓奔跑；头上不时冒出想法，戳一下会回话，连戳会转圈、晕头、溅水花。
 - **从最近一步看起。** 生成中的卡片顶部显示最新动作。展开「过程」可读到已记录的思考、工具调用和耗时。
 - **回复与成品同等显示。** 只回答就只显示回答；做了网页时回复和页面并排，专注某一版时回复在左、页面在右。
@@ -470,6 +472,8 @@ node scripts/preview-ui.mjs
 <a id="whats-new"></a>
 
 ## 版本更新
+
+**3.6.5** · Node 项目找不到 npm、pnpm 或 Yarn 时，可以在 A|B 设置区一键安装插件私有的 Node.js 24.23.0，点之前就能看到版本和安装位置；系统里已有包管理器的项目照旧运行。比较面板改为与 DSH 一致的线条风格，主操作带淡蓝底色。感谢 @Ares-hl 的贡献。
 
 **3.6.1** · 比较没能开始时，A|B 设置条会说明原因，草稿不再没有任何提示地留在输入框。内置示例和带本地打包依赖的项目会提前装好依赖，页面已经报错时验收不再白等。模型服务持续出错时直接说明，并显示自动重试。原项目被删除或移走后，它留下的副本可以在副本空间释放，历史记录会标出这些比较。
 

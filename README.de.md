@@ -7,8 +7,8 @@
 
 # AgentCompare · 鲸挑细选
 
-[![GitHub-Sterne · 572](https://raw.githubusercontent.com/lijiaqi-AI-Product-Manager/dsh-agent-compare/main/assets/statistics/github-stars.svg)](https://github.com/lijiaqi-AI-Product-Manager/dsh-agent-compare/stargazers)
-[![npm-Downloadanfragen insgesamt · 486.846](https://raw.githubusercontent.com/lijiaqi-AI-Product-Manager/dsh-agent-compare/main/assets/statistics/npm-total-highlight.svg)](https://www.npmjs.com/package/dsh-agent-compare)
+[![GitHub-Sterne · 581](https://raw.githubusercontent.com/lijiaqi-AI-Product-Manager/dsh-agent-compare/main/assets/statistics/github-stars.svg)](https://github.com/lijiaqi-AI-Product-Manager/dsh-agent-compare/stargazers)
+[![npm-Downloadanfragen insgesamt · 534.577](https://raw.githubusercontent.com/lijiaqi-AI-Product-Manager/dsh-agent-compare/main/assets/statistics/npm-total-highlight.svg)](https://www.npmjs.com/package/dsh-agent-compare)
 [![DSH Market · Workflow-Downloads Nr. 1](https://raw.githubusercontent.com/lijiaqi-AI-Product-Manager/dsh-agent-compare/main/assets/statistics/dsh-market-workflow-download.svg)](https://dshmarket.com/categories/workflow/)
 
 [![dsh.so · Wochen-Downloads Nr. 7](https://raw.githubusercontent.com/lijiaqi-AI-Product-Manager/dsh-agent-compare/main/assets/statistics/dshso-weekly-download-rank.svg)](https://www.dsh.so/artifact/dsh-agent-compare/)
@@ -98,7 +98,7 @@ npm pack
 Der Befehl installiert das Archiv im Web-Profil `web`.
 
 ```bash
-dsh plugin --profile web add ./dsh-agent-compare-3.6.1.tgz
+dsh plugin --profile web add ./dsh-agent-compare-3.6.5.tgz
 ```
 
 </details>
@@ -147,7 +147,7 @@ Auf dem Smartphone wählst du den Stil jeder Version anhand einer Vorschau. Am D
 
 </details>
 
-- **Blaues Flüssigglas.** Unterschiedliche Flächen trennen Einstellungen, Versionen und Prüfung. Bei reduzierter Bewegung wechseln Auswahl und Aufdeckung direkt.
+- **Linien im Stil von DSH.** Einstellungen, Versionen und Prüfung liegen flach auf dem Hintergrund von DSH, jeweils mit einer feinen Linie umrandet; Hauptaktionen tragen einen hellblauen Ton, die gewählte Version eine kräftigere blaue Kontur. Bei reduzierter Bewegung wechseln Auswahl und Aufdeckung direkt.
 - **Vier Versionen mit Buchstabe und Farbe.** A, B, C und D sind kobaltblau, himmelblau, violett und petrol. Die Buchstaben bleiben immer sichtbar.
 - **Mit der letzten Aktion beginnen.** Während der Generierung zeigt der Kartenkopf die jüngste Aktion. Die aufgeklappten Schritte enthalten aufgezeichnete Gedanken, Werkzeugaufrufe und verfügbare Laufzeiten.
 - **Antwort und Ergebnis gleichrangig.** Eine Antwort steht für sich; eine Seite teilt sich die Karte mit ihrer Antwort, und im Fokus steht die Antwort links neben der Seite.
@@ -264,6 +264,8 @@ Die [CI](https://github.com/lijiaqi-AI-Product-Manager/dsh-agent-compare/actions
 <a id="whats-new"></a>
 
 ## Neuerungen nach Version
+
+**3.6.5** · Findet ein Node-Projekt npm, pnpm oder Yarn nicht, können die A|B-Einstellungen mit einem Klick ein privates Node.js 24.23.0 installieren und nennen vorher Version und Ordner; Projekte, deren Paketmanager das System bereitstellt, laufen wie bisher. Das Vergleichsfenster ist mit Linien im Stil von DSH gezeichnet, Hauptaktionen tragen einen hellblauen Ton. Danke an @Ares-hl für diese Beiträge.
 
 **3.6.1** · Kann ein Vergleich nicht starten, nennt die A|B-Leiste den Grund, statt den Entwurf kommentarlos stehen zu lassen. Das eingebaute Beispiel und Projekte mit gepackten lokalen Abhängigkeiten installieren vorab, und die Seitenprüfung wartet nicht weiter, sobald eine Seite fehlgeschlagen ist. Ein dauerhaft fehlerhafter Modelldienst wird als solcher gemeldet, seine automatischen Wiederholungen werden angezeigt. Kopien eines gelöschten oder verschobenen Projekts lassen sich im Kopienspeicher freigeben; der Verlauf markiert diese Vergleiche.
 

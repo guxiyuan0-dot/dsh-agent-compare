@@ -35,7 +35,8 @@ import { buildConversationContext, ChangedContextSelectionError, CONTEXT_CHARS, 
 import { StepMemory, withComparisonNotes, type StepDecision, type StepPayload } from './step-memory.ts'
 import { historyPage, HistoryQueryError } from './history.ts'
 import { observedRoute, selectedRoute } from './routes.ts'
-import { createProjectProcess, projectCommandArgv, type ManagedPnpm, type ProjectSandbox } from './project-process.ts'
+import { createProjectProcess, projectRuntime, type ManagedPnpm, type ProjectSandbox } from './project-process.ts'
+import { currentNodeAsset, installNodeRuntime, MANAGED_NODE_VERSION, managedNodeDirectory, managedNodeForCommands, nodeInstallProgress, runtimeAdvice, type RuntimeInstallPlan } from './managed-node.ts'
 import { conversationResolver, SessionAccessError, type SessionController } from './session.ts'
 import { readComparisonStatus } from './status.ts'
 import { withCurrentComparisonState, type ComparisonAssembly } from './current-state.ts'
@@ -502,7 +503,7 @@ export async function apply(ctx: HostCtx, config: Config = {}): Promise<void> {
     store,
     runner,
     version,
-    prepareProjectProcess: createProjectProcess(() => ctx.get('sandbox') as ProjectSandbox | undefined, undefined, undefined, bundledPnpm),
+    prepareProjectProcess: createProjectProcess(() => ctx.get('sandbox') as ProjectSandbox | undefined, undefined, undefined, bundledPnpm, 'auto', () => managedNodeForCommands(store.home)),
     generationMs: (config.generationMinutes ?? DEFAULT_GENERATION_MS / 60_000) * 60_000,
     maxActiveRuns: config.maxActiveRuns ?? 1,
     onRecoveryIssue: issue => ctx.logger.warn(`agent-compare: ${issue.runId}: ${issue.message}`),
@@ -645,7 +646,7 @@ export async function apply(ctx: HostCtx, config: Config = {}): Promise<void> {
   }
   /**
    * What the settings strip says about this conversation's directory. Every
-   * directory can be compared. `supported: false` remains only where a Vite
+   * directory can be compared. `supported: false` remains only where a Node
    * project's own package manager cannot run: both versions would fail
    * before showing anything, so no model is asked.
    */
@@ -663,13 +664,13 @@ export async function apply(ctx: HostCtx, config: Config = {}): Promise<void> {
       ...(workspace.projectPath ? { projectPath: workspace.projectPath } : {}), ...(profiled.script ? { script: profiled.script } : {}),
       ...(profiled.note ? { packageNote: profiled.note } : {}), ...(info.warning ? { warning: info.warning } : {}),
     }
-    if (profiled.profile !== 'vite') return base
+    if (!['vite', 'node-web', 'node'].includes(profiled.profile)) return base
     if (process.platform === 'win32' && info.packageManager === 'pnpm' && Number(info.packageManagerVersion?.split('.')[0]) >= 12) {
       return { ...base, supported: false, reason: '项目声明的 pnpm 12+ 在 Windows 上需要写入系统存储锁目录，当前宿主沙箱尚不支持；不会自动换版本或放宽权限。可试跑内置示例，需求草稿会保留。' }
     }
-    try { projectCommandArgv([info.packageManager, '--version'], dir, process.platform, { pnpm: bundledPnpm() }) }
-    catch { return { ...base, supported: false, reason: `未找到项目需要的 ${info.packageManager}。请在 DSH 所用环境中安装或启用该包管理器；需求草稿会保留。` } }
-    return base
+    const { found, runtime } = await projectRuntime(info.packageManager, dir, { pnpm: bundledPnpm(), managedNode: () => managedNodeForCommands(store.home), systemPath: process.env.PATH ?? process.env.Path })
+    const install = currentNodeAsset() ? { version: MANAGED_NODE_VERSION, path: managedNodeDirectory(store.home) } : undefined
+    return { ...base, ...runtimeAdvice({ packageManager: info.packageManager, commandFound: found, ...(runtime ? { runtime } : {}), ...(install ? { install } : {}) }) }
   }
   const label = (v: unknown): CandidateLabel | undefined => ((CANDIDATE_LABELS as readonly unknown[]).includes(v) ? v as CandidateLabel : undefined)
   const resolveConversation = conversationResolver({ attached: () => agents?.list() ?? [], controller: () => ctx.get('sessionController') as SessionController<AgentLike> | undefined, guard })
@@ -695,6 +696,15 @@ export async function apply(ctx: HostCtx, config: Config = {}): Promise<void> {
       const agent = await agentFor(b, signal)
       const project = await describeProject(agent.session.header.cwd)
       return { hostVersion: version, pluginVersion: version, dshVersion: await runtimeVersion, projectProcess: { platform: process.platform, windowsCompatControl: true }, features: { currentComparisonContext: 'scoped-assembly-v1' }, capabilities: await capabilities(), current: currentRoute(agent), project, generationMinutes: config.generationMinutes ?? DEFAULT_GENERATION_MS / 60_000 }
+    },
+    async installNode(b, signal) {
+      await agentFor(b, signal)
+      signal.throwIfAborted()
+      try { return { version: (await installNodeRuntime(store.home, signal)).version } }
+      catch (error) { if (signal.aborted) throw error; throw new HttpError(409, (error as Error).message) }
+    },
+    async nodeInstallProgress() {
+      return nodeInstallProgress() ?? {}
     },
     async list(b) {
       const page = await historyPage(store, b)
@@ -950,6 +960,10 @@ interface ProjectDescription {
   readonly packageNote?: string
   /** A folder outside Git that may become a repository, so both versions start from its files. */
   readonly canEnableGit?: boolean
+  /** The package manager is missing and the private Node.js install would provide it: what would be installed, and where. */
+  readonly runtimeInstall?: RuntimeInstallPlan
+  /** The private Node.js runtime that project commands use. */
+  readonly runtimeVersion?: string
 }
 
 /** Whether `child` is `parent` or below it, compared the way the platform compares paths. */
