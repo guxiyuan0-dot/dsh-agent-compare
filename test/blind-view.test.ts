@@ -61,17 +61,15 @@ describe('blind public evidence', () => {
     r.candidates[0]!.error = { stage: 'sealing', message: '超出生成时间预算（5 分钟）时还没有改动任何文件。' }
     expect(publicView(r).candidates[0]?.error?.message).toBe('超出生成时间预算（5 分钟）时还没有改动任何文件。')
   })
-  it('shows safe technical error fields before reveal without exposing candidate-specific diagnostics', () => {
+  it('masks arbitrary sealing exceptions and only passes known no-change summaries', () => {
     const r = record()
-    r.candidates[0]!.error = { stage: 'sealing', name: 'Error', code: 'ENOSPC', message: 'ENOSPC: no space left on device' }
-    const error = publicView(r).candidates[0]?.error
-    expect(error).toEqual({ stage: 'sealing', name: 'Error', code: 'ENOSPC', message: '磁盘空间不足，操作无法完成。' })
-    r.candidates[0]!.error = { stage: 'sealing', name: 'identity-canary', code: 'EACCES', message: 'EACCES: permission denied\nAgent 的说明：identity-canary' }
+    r.candidates[0]!.error = { stage: 'sealing', message: 'ENOENT: identity-canary path missing\nAgent 的说明：identity-canary' }
     const masked = publicView(r).candidates[0]?.error
-    expect(masked?.name).toBeUndefined()
-    expect(masked?.code).toBe('EACCES')
-    expect(masked?.message).toBe('文件或目录访问权限不足。')
-    expect(JSON.stringify(masked)).not.toContain('identity-canary')
+    expect(masked).toEqual({ stage: 'sealing', message: '改动封存未能完成；详细错误信息在揭晓后显示。' })
+    expect(JSON.stringify(masked)).not.toMatch(/ENOENT|identity-canary|path missing/)
+    r.candidates[0]!.error = { stage: 'preparing', message: '项目包管理器未就绪：pnpm 未报告可确认的版本；未请求模型。' }
+    expect(publicView(r).candidates[0]?.error?.message).toBe('项目包管理器未就绪：pnpm 未报告可确认的版本；未请求模型。')
+    r.candidates[0]!.error = { stage: 'sealing', message: 'ENOENT: identity-canary path missing\nAgent 的说明：identity-canary' }
     r.revealedAt = 100; r.state = 'revealed'
     expect(publicView(r).candidates[0]?.error?.message).toContain('identity-canary')
   })

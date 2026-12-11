@@ -19,28 +19,25 @@ function installOf(install: Candidate['install']): Candidate['install'] {
 
 function errorOf(error: StageError | undefined): StageError | undefined {
   if (!error) return undefined
-  // Only expose stable, non-candidate-specific diagnostics before reveal.
-  // Arbitrary exception text can contain a strategy name, model/provider name,
-  // generated prose, paths, or test canaries, so it must remain private.
-  const safeName = new Set(['Error', 'TypeError', 'RangeError', 'SyntaxError', 'ReferenceError', 'URIError', 'SystemError'])
-  const name = error.name && safeName.has(error.name) ? error.name : undefined
-  const safeCodes = new Set(['ENOSPC', 'EACCES', 'EPERM', 'EBUSY', 'ENOENT', 'ECONNRESET', 'ETIMEDOUT', 'ECONNREFUSED', 'EEXIST', 'ENOTDIR', 'EISDIR'])
-  const code = error.code && safeCodes.has(error.code) ? error.code : undefined
-  if (error.stage === 'sealing' && error.message.includes('没有改动任何文件')) {
-    return { stage: error.stage, ...(name ? { name } : {}), ...(code ? { code } : {}), message: error.message.split('\nAgent 的说明：')[0]!.split('\n')[0]! }
+  // The only sealing detail safe to show before reveal is a known, factual
+  // no-change summary. Never pass through arbitrary exception text, codes,
+  // names, paths, or candidate-provided first lines in blind mode.
+  if (error.stage === 'sealing') {
+    const firstLine = error.message.split('\n')[0] ?? ''
+    const knownNoChange = firstLine === 'Agent 没有改动任何文件。'
+      || /^超出生成时间预算（\d+ 分钟）时还没有改动任何文件。$/.test(firstLine)
+    if (knownNoChange) return { stage: error.stage, message: firstLine }
+  }
+  // This is baseline project configuration, not candidate identity. Keep the
+  // established package-manager readiness explanation visible to users.
+  if (error.stage === 'preparing' && error.message.startsWith('项目包管理器未就绪：')) {
+    return { stage: error.stage, message: error.message.split('\n')[0]!.slice(0, 500) }
   }
   if (error.stage === 'generating' && error.message.startsWith(MODEL_FAILURE)) {
-    return { stage: error.stage, ...(name ? { name } : {}), message: `${MODEL_FAILURE}服务的原始返回在揭晓后显示。` }
+    return { stage: error.stage, message: `${MODEL_FAILURE}服务的原始返回在揭晓后显示。` }
   }
   const labels: Record<string, string> = { preparing: '副本准备', generating: '生成', sealing: '改动封存', installing: '依赖安装', verifying: '检查与构建', previewing: '页面启动与验收' }
-  const messages: Record<string, string> = {
-    ENOSPC: '磁盘空间不足，操作无法完成。', EACCES: '文件或目录访问权限不足。', EPERM: '当前操作被系统权限阻止。',
-    EBUSY: '需要操作的文件或目录正被其他进程占用。', ENOENT: '需要的文件或目录不存在。',
-    ECONNRESET: '网络连接被重置。', ETIMEDOUT: '网络请求超时。', ECONNREFUSED: '连接被目标服务拒绝。',
-    EEXIST: '目标文件或目录已存在。', ENOTDIR: '路径中的某一部分不是目录。', EISDIR: '目标路径是目录而不是文件。',
-  }
-  const message = code && messages[code] ? messages[code]! : `${labels[error.stage] ?? '当前步骤'}未能完成；完整错误信息在揭晓后显示。`
-  return { stage: error.stage, ...(name ? { name } : {}), ...(code ? { code } : {}), message }
+  return { stage: error.stage, message: `${labels[error.stage] ?? '当前步骤'}未能完成；详细错误信息在揭晓后显示。` }
 }
 
 /** Evidence safe for an active blind comparison; the durable record stays intact. */
