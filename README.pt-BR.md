@@ -98,7 +98,7 @@ npm pack
 Este comando instala o arquivo no perfil Web `web`.
 
 ```bash
-dsh plugin --profile web add ./dsh-agent-compare-3.6.1.tgz
+dsh plugin --profile web add ./dsh-agent-compare-3.6.5.tgz
 ```
 
 </details>
@@ -147,7 +147,7 @@ No celular, escolha o estilo de cada versão pelas amostras visuais. No computad
 
 </details>
 
-- **Vidro líquido azul.** As camadas distinguem configurações, versões e revisão. Quando a redução de movimento está ativa, a escolha e a revelação aparecem imediatamente.
+- **Linhas em sintonia com o DSH.** Configurações, versões e revisão ficam planas sobre o próprio fundo do DSH, cada uma contornada por uma linha fina; as ações principais têm um tom azul-claro e a versão escolhida, um contorno azul mais forte. Quando a redução de movimento está ativa, a escolha e a revelação aparecem imediatamente.
 - **Um peixe gordo faz companhia.** Uma baleia azul do DeepSeek por versão se enche de água azul conforme avança, enquanto duas luzes percorrem a borda. Pensamentos sobem acima da cabeça; toque e ela responde, continue tocando e ela gira, cambaleia e espirra água.
 - **Comece pela última ação.** Durante a geração, o cabeçalho mostra a ação mais recente. Abra as etapas para ver o raciocínio, as chamadas de ferramentas e os tempos registrados.
 - **Resposta e resultado com o mesmo peso.** Uma resposta aparece sozinha; uma página divide o cartão com a resposta, e em foco a resposta fica à esquerda da página.
@@ -264,6 +264,8 @@ A [CI](https://github.com/lijiaqi-AI-Product-Manager/dsh-agent-compare/actions/w
 <a id="whats-new"></a>
 
 ## Novidades por versão
+
+**3.6.5** · Quando um projeto Node não encontra npm, pnpm ou Yarn, os ajustes do A|B podem instalar com um clique um Node.js 24.23.0 privado, mostrando antes a versão e a pasta; projetos cujo gerenciador de pacotes o sistema já oferece continuam como antes. O painel de comparação é desenhado com linhas em sintonia com o DSH, e as ações principais têm um tom azul-claro. Obrigado a @Ares-hl pelas contribuições.
 
 **3.6.1** · Quando uma comparação não consegue começar, a barra A|B explica o motivo em vez de deixar o rascunho sem nenhuma mensagem. O exemplo integrado e projetos com dependências locais empacotadas instalam antecipadamente, e a verificação da página para de esperar quando a página já falhou. Um serviço de modelo com falha persistente é indicado como tal, com as novas tentativas automáticas visíveis. Cópias de um projeto excluído ou movido podem ser liberadas no espaço de cópias, e o histórico marca essas comparações.
 

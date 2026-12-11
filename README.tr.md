@@ -97,7 +97,7 @@ npm pack
 ```
 
 ```bash
-dsh plugin --profile web add ./dsh-agent-compare-3.6.1.tgz
+dsh plugin --profile web add ./dsh-agent-compare-3.6.5.tgz
 ```
 
 </details>
@@ -153,7 +153,7 @@ Mobilde stili renk örneğinden seçin. Masaüstünde her sürümün az önce ne
 
 </details>
 
-- **Mavi sıvı cam.** Ayrı cam yüzeyler ayarları, adayları ve incelemeyi birbirinden ayırır. Azaltılmış hareket etkinken seçimler ve açıklamalar doğrudan geçiş yapar.
+- **DSH ile uyumlu çizgiler.** Ayarlar, adaylar ve inceleme DSH'nin kendi arka planı üzerinde düz durur; her biri tek bir ince çizgiyle çevrilidir. Ana eylemler açık mavi bir ton taşır, seçilen sürüm ise daha belirgin mavi bir çerçeveyle gösterilir. Azaltılmış hareket etkinken seçimler ve açıklamalar doğrudan geçiş yapar.
 - **Kocaman bir Balina size eşlik eder.** Her sürüm için mavi bir DeepSeek balinası ilerledikçe mavi suyla dolar, iki ışık kenarını izler. Başının üstünde düşünceler yükselir; dürttüğünüzde yanıt verir, dürtmeye devam ederseniz döner, sallanır ve su sıçratır.
 - **En son adımla başlayın.** Kart başlığı üretim sırasında en son eylemi gösterir. Kaydedilen düşünceleri, araç çağrılarını ve mevcut süreleri okumak için Adımlar'ı açın.
 - **Yanıt ve sonuç yan yana.** Bir yanıt tek başına durur; bir sayfa kartı yanıtıyla paylaşır ve odaktayken yanıt sayfanın solunda yer alır.
@@ -435,6 +435,8 @@ Bkz. [CONTRIBUTING.md](https://github.com/lijiaqi-AI-Product-Manager/dsh-agent-c
 <a id="whats-new"></a>
 
 ## Yenilikler
+
+**3.6.5** · Bir Node projesi npm, pnpm veya Yarn bulamadığında A|B ayarları tek tıkla özel bir Node.js 24.23.0 kurabilir ve önce sürümü ve klasörü gösterir; paket yöneticisi sistemde bulunan projeler eskisi gibi çalışır. Karşılaştırma paneli DSH ile uyumlu çizgilerle çizilir ve ana eylemler açık mavi bir ton taşır. Katkıları için @Ares-hl'e teşekkürler.
 
 **3.6.1** · Bir karşılaştırma başlayamadığında A|B ayar çubuğu nedenini gösterir; taslak artık hiçbir mesaj olmadan kalmaz. Yerleşik örnek ve paketlenmiş yerel bağımlılıkları olan projeler bağımlılıkları önceden kurar; sayfa zaten hata verdiyse sayfa doğrulaması beklemeyi bırakır. Sürekli hata veren bir model hizmeti açıkça belirtilir ve otomatik yeniden denemeler gösterilir. Silinen veya taşınan bir projenin kopyaları kopya alanından serbest bırakılabilir; geçmiş bu karşılaştırmaları işaretler.
 

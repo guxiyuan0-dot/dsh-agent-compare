@@ -97,7 +97,7 @@ npm pack
 ```
 
 ```bash
-dsh plugin --profile web add ./dsh-agent-compare-3.6.1.tgz
+dsh plugin --profile web add ./dsh-agent-compare-3.6.5.tgz
 ```
 
 </details>
@@ -153,7 +153,7 @@ Choose a style by its swatch on mobile. On desktop, open the steps to see what e
 
 </details>
 
-- **Blue liquid glass.** Distinct glass surfaces separate settings, candidates and review. With reduced motion enabled, selections and reveals switch directly.
+- **Lines in step with DSH.** Settings, candidates and review sit flat on DSH's own background, each outlined by one hairline; main actions carry a light blue tint, and the picked version gets a firmer blue outline. With reduced motion enabled, selections and reveals switch directly.
 - **A Big Fat Fish keeps you company.** One blue DeepSeek whale per version fills with blue water as it goes while two lights trace its edge. Thoughts rise over its head; poke it and it answers, keep poking and it spins, wobbles and splashes.
 - **Start with the latest step.** The card header shows the latest action during generation. Open Steps to read recorded thoughts, tool calls and their available timings.
 - **Reply and result side by side.** An answer stands alone; a page shares the card with its reply, and in focus the reply sits to the left of the page.
@@ -435,6 +435,8 @@ See [CONTRIBUTING.md](https://github.com/lijiaqi-AI-Product-Manager/dsh-agent-co
 <a id="whats-new"></a>
 
 ## What's new
+
+**3.6.5** · When a Node project's npm, pnpm or Yarn cannot be found, the A|B settings can install a private Node.js 24.23.0 with one click, naming the version and folder first; projects whose package manager the system provides run as before. The comparison panel is drawn with lines in step with DSH, and main actions carry a light blue tint. Thanks to @Ares-hl for these contributions.
 
 **3.6.1** · When a comparison cannot start, the A|B settings say why instead of leaving the draft without a message. The built-in example and projects with packed local dependencies install ahead of time, and page acceptance stops waiting once a page has failed. A failing model service is named as such, and its automatic retries are shown. Copies left by a deleted or moved project can be released from the copy space, and history marks those comparisons.
 

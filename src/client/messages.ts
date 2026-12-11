@@ -908,5 +908,16 @@ export const messages: Readonly<Record<string, string>> = {
   "模型请求出错，这一版没有完成，也没有改动任何文件。服务的原始返回在揭晓后显示。": "The model request failed, so this candidate did not finish and changed no files. The service's own response is shown after the reveal.",
   " 模型服务返回：": " The model service returned: ",
   "请完全退出并重新打开 DSH": "Quit DSH completely and open it again",
-  "当前界面版本为 {0}，DSH 加载的后台版本为 {1}。保存输入框里的草稿，重启后再开始新的比较。": "The interface is on version {0} and the running backend is on {1}. Save your draft and restart DSH before starting a new comparison."
+  "当前界面版本为 {0}，DSH 加载的后台版本为 {1}。保存输入框里的草稿，重启后再开始新的比较。": "The interface is on version {0} and the running backend is on {1}. Save your draft and restart DSH before starting a new comparison.",
+  "使用插件自带的 Node.js {0}。": "Using the plugin's own Node.js {0}.",
+  "运行环境": "Runtime",
+  "这个项目缺少所需的包管理器。可以下载插件私有的 Node.js 运行环境；系统已有可用包管理器的项目照常使用系统环境。": "This project is missing its package manager. You can download a private Node.js runtime for AgentCompare. Projects with an available system package manager keep using it.",
+  "一键安装运行环境": "Install runtime",
+  "将安装 Node.js {0} 到：": "Installs Node.js {0} into: ",
+  "重试安装": "Retry install",
+  "正在准备…": "Preparing…",
+  "正在下载 {0} / {1} MB…": "Downloading {0} / {1} MB…",
+  "正在下载 {0} MB…": "Downloading {0} MB…",
+  "还差一步：请先在设置区点「一键安装运行环境」。草稿会保留。": "One more step: choose Install runtime in settings first. Your draft is kept.",
+  "缺少运行环境时，先在设置区一键安装，再重新验收；不重新生成。": "If the runtime is missing, install it in settings, then retry verification. Nothing is generated again."
 }

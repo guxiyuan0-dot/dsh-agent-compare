@@ -15,7 +15,7 @@ import { isPreviewProcess, startScriptPreview, startStaticPreview, startVitePrev
 import { createPrivateWorkspace, resolveWorkspace } from './workspace.ts'
 import { exportFolderName, exportTree, exportUndoDirectory, freeFolder, removeExport } from './export.ts'
 import { diagnosticText, killTree, observeProcess, ProcessStopError, waitGone } from './proc.ts'
-import { prepareProjectProcess, runProjectProcess, type PrepareProjectProcess } from './project-process.ts'
+import { COMMAND_MISSING, prepareProjectProcess, runProjectProcess, type PrepareProjectProcess } from './project-process.ts'
 import { WindowsCompatObserver, type WindowsProcessCompatMode } from './windows-compat.ts'
 import { BusyError, newRunId, RunStore, StaleRecordError } from './run-store.ts'
 import type { FileLease } from './file-lock.ts'
@@ -837,8 +837,10 @@ export class Comparer {
       for (const file of YARN_RUNTIME_FILES) await rm(path.join(projectDir, file), { force: true })
     }
     const inst = installArgv(info)
+    let unavailable: string | undefined
     const observed = await runProjectProcess([inst.argv[0]!, '--version'], { cwd: projectDir, timeoutMs: 10_000, signal, env: { CI: '1' } }, prepare).catch(error => {
       if (error instanceof ProcessStopError) throw error
+      unavailable = String((error as Error).message ?? error)
       return undefined
     })
     signal.throwIfAborted()
@@ -847,7 +849,8 @@ export class Comparer {
     if (info.packageManagerVersion || info.packageManager !== 'npm') {
       const issue = managerVersionIssue(info, packageManagerVersion)
       if (issue) {
-        const message = issue.replace('；未请求模型。', '；未开始本次依赖安装。')
+        // A command that cannot be found says so, so the card can point to the runtime install.
+        const message = issue.replace('；未请求模型。', '；未开始本次依赖安装。') + (unavailable?.includes(COMMAND_MISSING) ? `\n${unavailable}` : '')
         if (strict) throw new StageFailure('installing', message)
         return degrade(message)
       }

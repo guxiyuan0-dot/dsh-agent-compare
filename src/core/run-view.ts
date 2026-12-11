@@ -3,6 +3,7 @@ import path from 'node:path'
 import { blindEvidence } from './blind-view.ts'
 import { checksScore } from './checks.ts'
 import { fileTransferDirectory } from './file-transfer.ts'
+import { COMMAND_MISSING } from './project-process.ts'
 import { maskStyle } from './trace.ts'
 import type { Acceptance, AgentRoute, Candidate, CandidateLabel, CandidateStage, CheckResult, PreviewInfo, RunRecord, Strategy, Usage, Verdict } from './types.ts'
 
@@ -114,6 +115,8 @@ export interface PublicCandidate {
   readonly install?: Candidate['install']
   readonly verificationHistory?: Candidate['verificationHistory']
   readonly canRetryVerification: boolean
+  /** The failure was a project command that could not be found, so installing a runtime may let a retry pass. */
+  readonly commandMissing?: true
   readonly hasScreenshot: boolean
   readonly hasMobileScreenshot: boolean
   readonly generation?: Candidate['generation']
@@ -192,6 +195,7 @@ export function publicView(r: RunRecord): PublicRun {
       ...(candidate.result !== 'answer' && candidate.summary && c.stage !== 'generating' && c.stage !== 'queued' && c.stage !== 'preparing' ? { reply: shownText(candidate.summary) } : {}),
       ...(candidate.result === 'files' && c.stage === 'ready' && candidate.touchedFiles ? { resultFiles: candidate.touchedFiles.slice(0, 500) } : {}),
       canRetryVerification: canRetryVerification(r, c),
+      ...(c.error?.message.includes(COMMAND_MISSING) ? { commandMissing: true as const } : {}),
       ...(c.install === undefined ? {} : { install: c.install }),
       ...(c.verificationHistory === undefined ? {} : { verificationHistory: c.verificationHistory }),
       ...(c.generation === undefined ? {} : { generation: c.generation }),
