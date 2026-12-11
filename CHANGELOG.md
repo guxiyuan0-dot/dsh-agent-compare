@@ -4,6 +4,7 @@
 
 - A Node project whose npm, pnpm or Yarn cannot be found can install a private Node.js 24.23.0 with one click from the A|B settings. The settings name the version and the folder before the install starts. The archive comes from npmmirror first, then nodejs.org, and must match the official SHA-256 built into the plugin; its Corepack provides pnpm and Yarn. A project whose package manager the system already provides never uses it and runs exactly as before. To remove the runtime, delete `<AgentCompare home>/node`. Thanks to @Ares-hl for #237 and #242.
 - The comparison panel is drawn with lines instead of glass. Surfaces sit flat on DSH's own background with one hairline, main actions carry a light brand tint, and the picked version has a firmer outline in the brand colour. The pointer spotlight, the breathing glow and the rotating light around the picked card are gone, and progress, skeletons and masked words fade instead of sweeping a gradient. The sleeping whale's zZ badge is the same circle in every card, and the A|B settings panel takes the width of DSH's input card. Thanks to @Ares-hl for #238 and #244.
+- Native dropdown options follow the host's light or dark palette even when the system preference differs. AgentCompare offers to install its private Node.js runtime again after the user removes it while DSH is open.
 - The README gallery and interface screenshots are still the 3.5.1 and 3.3.0 recordings, as their captions say, and show the earlier glass surfaces.
 
 ## 3.6.1

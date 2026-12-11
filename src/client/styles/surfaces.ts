@@ -83,6 +83,7 @@ export const SURFACES = `/* the workspace: flat on the host's own background, sh
 .ac-tab{border-radius:999px;color:var(--ac-fg2);transition:background .16s,color .16s}.ac-tab:hover:not(.on){background:var(--ac-v-tint);color:var(--ac-fg)}
 .ac-tab.on{background:var(--ac-bg);color:var(--ac-v-ink);font-weight:600;box-shadow:inset 0 0 0 1px var(--ac-v-ink)}
 /* fields: flat with a hairline; selects share one chevron */
+.ac-root select option{background-color:Field;color:FieldText}
 .ac-root select{appearance:none;-webkit-appearance:none;padding-right:26px;cursor:pointer;border-color:transparent;border-radius:var(--ac-r-sm);background:linear-gradient(45deg,transparent 44%,var(--ac-fg2) 56%) calc(100% - 13.5px) 54%/4.5px 4.5px no-repeat,linear-gradient(135deg,var(--ac-fg2) 44%,transparent 56%) calc(100% - 9px) 54%/4.5px 4.5px no-repeat,var(--ac-bg);box-shadow:inset 0 0 0 1px var(--ac-border-strong);transition:box-shadow .16s}
 .ac-root select:hover:not(:disabled){box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ac-v-brand) 40%,transparent)}
 .ac-root select:disabled{opacity:.6;cursor:default}

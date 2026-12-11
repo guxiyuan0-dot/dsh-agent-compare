@@ -1,12 +1,12 @@
 import { afterAll, describe, expect, it } from 'vitest'
 import { existsSync } from 'node:fs'
-import { mkdtemp, mkdir, readdir, rm, writeFile } from 'node:fs/promises'
+import { mkdtemp, mkdir, readdir, rename, rm, writeFile } from 'node:fs/promises'
 import os from 'node:os'
 import path from 'node:path'
 import { inspectProject, installArgv, isBound, managerVersionIssue } from '../src/core/project.ts'
 import { createHash } from 'node:crypto'
 import { tryFileLease } from '../src/core/file-lock.ts'
-import { MANAGED_NODE_VERSION, downloadVerified, installNodeRuntime, managedNodeDirectory, nodeAsset, nodeInstallProgress, runtimeAdvice, supportedNodeVersion, type NodeAsset, type NodeInstallDeps } from '../src/host/managed-node.ts'
+import { MANAGED_NODE_VERSION, downloadVerified, installNodeRuntime, managedNodeDirectory, managedNodeForCommands, nodeAsset, nodeInstallProgress, runtimeAdvice, supportedNodeVersion, type NodeAsset, type NodeInstallDeps } from '../src/host/managed-node.ts'
 import { createProjectProcess, projectCommandArgv, projectRuntime } from '../src/host/project-process.ts'
 
 const root = await mkdtemp(path.join(os.tmpdir(), 'ac-manager-'))
@@ -179,6 +179,18 @@ describe('private Node.js install', () => {
     const again = await installNodeRuntime(dir, undefined, seams)
     expect(again.root).toBe(first.root)
     expect(seams.downloads()).toBe(1)
+  })
+
+  it('offers a fresh install after the private runtime is removed while DSH is running', async () => {
+    const dir = await home()
+    const seams = deps()
+    const installed = await installNodeRuntime(dir, undefined, seams)
+    await rename(installed.root, path.join(dir, 'removed-runtime'))
+
+    expect(await managedNodeForCommands(dir, seams)).toBeUndefined()
+    expect((await installNodeRuntime(dir, undefined, seams)).node).toBe(installed.node)
+    expect(existsSync(installed.node)).toBe(true)
+    expect(seams.downloads()).toBe(2)
   })
 })
 

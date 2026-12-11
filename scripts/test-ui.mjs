@@ -1576,6 +1576,25 @@ try {
   check(await three.getByRole('button', { name: '改选 A', exact: true }).isVisible() && await three.getByRole('button', { name: '改选 B', exact: true }).isVisible(), 'after the reveal any other finished version can be picked instead')
   check((await three.textContent()).includes('3 版，同一模型、不同风格。'), 'the record says how many versions were compared')
 
+  // DSH sets the document scheme independently of the OS preference.
+  for (const [hostScheme, systemScheme] of [['dark', 'light'], ['light', 'dark']]) {
+    await open('history', `&theme=${hostScheme}`)
+    await page.emulateMedia({ colorScheme: systemScheme })
+    await page.evaluate(scheme => { document.documentElement.style.colorScheme = scheme }, hostScheme)
+    const nativeOptions = await page.locator('.ac-history-controls select').first().evaluate(select => {
+      const reference = document.createElement('span')
+      reference.style.color = 'FieldText'
+      reference.style.backgroundColor = 'Field'
+      document.body.append(reference)
+      const native = getComputedStyle(reference)
+      const option = getComputedStyle(select.options[0])
+      const matches = option.color === native.color && option.backgroundColor === native.backgroundColor
+      reference.remove()
+      return matches
+    })
+    check(nativeOptions, `native options must follow the ${hostScheme} host scheme with a ${systemScheme} system preference`)
+  }
+
   for (const theme of ['light', 'dark']) for (const state of ['compose', 'running', 'judging', 'install-failure', 'retrying', 'revealed', 'recovery', 'undo-recovery', 'history', 'history-damaged', 'foreign', 'old-owner', 'retained', 'mixed-preview', 'interrupted-peer', 'folder', 'folder-answer', 'project-answers', 'four', 'four-open', 'three-revealed']) {
     await open(state, `&theme=${theme}`)
     // The steps are checked open, where most of their text is.

@@ -67,9 +67,8 @@ export function currentNodeAsset(): NodeAsset | undefined {
   return nodeAsset(process.platform, process.arch, isLinuxMusl())
 }
 
-// A checked runtime stays valid: the folder is only ever replaced by a newer
-// install of the same version. Each settings refresh would otherwise start
-// two processes.
+// Reuse the version probe while the installed files are present. The user can
+// remove the private runtime without restarting DSH.
 const verified = new Map<string, ManagedNodeRuntime>()
 
 /** Where the private runtime of the pinned version lives, so the user can see it before installing. */
@@ -103,9 +102,12 @@ export async function managedNodeForCommands(home: string, deps: NodeInstallDeps
   const asset = deps.asset ?? currentNodeAsset()
   if (!asset) return undefined
   const paths = runtimePaths(path.join(managedNodeDirectory(home), asset.rootName), asset.windows)
+  if (!existsSync(paths.node) || !existsSync(paths.npm) || !existsSync(paths.corepack)) {
+    verified.delete(paths.root)
+    return undefined
+  }
   const known = verified.get(paths.root)
   if (known) return known
-  if (!existsSync(paths.node) || !existsSync(paths.npm) || !existsSync(paths.corepack)) return undefined
   const version = await (deps.nodeVersion ?? reportedNodeVersion)(paths.node)
   if (version === undefined || !supportedNodeVersion(version)) return undefined
   verified.set(paths.root, paths)

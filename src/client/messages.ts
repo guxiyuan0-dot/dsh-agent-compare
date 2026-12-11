@@ -911,7 +911,7 @@ export const messages: Readonly<Record<string, string>> = {
   "当前界面版本为 {0}，DSH 加载的后台版本为 {1}。保存输入框里的草稿，重启后再开始新的比较。": "The interface is on version {0} and the running backend is on {1}. Save your draft and restart DSH before starting a new comparison.",
   "使用插件自带的 Node.js {0}。": "Using the plugin's own Node.js {0}.",
   "运行环境": "Runtime",
-  "还差一步：这个项目需要 Node.js 运行环境。点按钮一键安装（约 40–60 MB），装好后 npm、pnpm 和 Yarn 项目都能运行；只保存在插件自己的文件夹，不改系统设置。": "One more step: this project needs Node.js. Install it with one click (about 40–60 MB) so npm, pnpm and Yarn projects can run. It stays in the plugin's own folder and does not change system settings.",
+  "这个项目缺少所需的包管理器。可以下载插件私有的 Node.js 运行环境；系统已有可用包管理器的项目照常使用系统环境。": "This project is missing its package manager. You can download a private Node.js runtime for AgentCompare. Projects with an available system package manager keep using it.",
   "一键安装运行环境": "Install runtime",
   "将安装 Node.js {0} 到：": "Installs Node.js {0} into: ",
   "重试安装": "Retry install",

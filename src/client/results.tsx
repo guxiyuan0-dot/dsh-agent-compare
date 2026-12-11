@@ -223,7 +223,7 @@ function ManagedNodeSetup({ install: plan, sessionId, call, onInstalled, disable
     : state.received === undefined ? t("正在准备…")
     : state.total ? t("正在下载 {0} / {1} MB…", { 0: mb(state.received), 1: mb(state.total) }) : t("正在下载 {0} MB…", { 0: mb(state.received) })
   return <div className="ac-enable-git" role="group" aria-label={t("运行环境")}>
-    <p>{t("还差一步：这个项目需要 Node.js 运行环境。点按钮一键安装（约 40–60 MB），装好后 npm、pnpm 和 Yarn 项目都能运行；只保存在插件自己的文件夹，不改系统设置。")}</p>
+    <p>{t("这个项目缺少所需的包管理器。可以下载插件私有的 Node.js 运行环境；系统已有可用包管理器的项目照常使用系统环境。")}</p>
     <p className="ac-info">{t("将安装 Node.js {0} 到：", { 0: plan.version })}<code style={{ overflowWrap: 'anywhere' }}>{plan.path}</code></p>
     <button type="button" className="ac-btn primary sm" disabled={disabled || installing} onClick={install}>{label}</button>
     {state.kind === 'error' && <p className="ac-feedback" role="alert"><Diagnostic text={state.message} /></p>}
