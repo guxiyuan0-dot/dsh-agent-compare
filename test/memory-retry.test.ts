@@ -84,6 +84,11 @@ describe('session marker in a blank conversation', () => {
     const payload = { agent: { session }, signal: new AbortController().signal }
     const mark = { content: [{ type: 'text', text: SESSION_MARK_TEXT }], source: { kind: 'agent-compare', runId: 'run-1', milestone: 'session-open' } }
     const real = { content: [{ type: 'text', text: 'hello' }] }
+    const runtime = { source: { kind: 'runtime-context' } }
+    const skills = { source: { kind: 'skill-catalog' } }
+    const step = (...messages: unknown[]) => withComparisonNotes(payload, async () => ({ kind: 'enter' as const, messages }), deps)
+    expect(await step(mark, runtime, skills)).toEqual({ kind: 'reject' })
+    expect(await step(runtime, mark, skills, real)).toEqual({ kind: 'enter', messages: [runtime, skills, real] })
     expect(await withComparisonNotes(payload, async () => ({ kind: 'enter' as const, messages: [mark] }), deps)).toEqual({ kind: 'reject' })
     expect(await withComparisonNotes(payload, async () => ({ kind: 'enter' as const, messages: [mark, real] }), deps)).toEqual({ kind: 'enter', messages: [real] })
     expect(await withComparisonNotes(payload, async () => ({ kind: 'enter' as const, messages: [real] }), deps)).toEqual({ kind: 'enter', messages: [real] })

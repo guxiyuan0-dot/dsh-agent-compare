@@ -136,7 +136,11 @@ export function isSessionMark(message: unknown): boolean {
 function withoutMark(decision: StepDecision): StepDecision {
   if (decision?.kind !== 'enter' || !Array.isArray(decision.messages) || !decision.messages.some(isSessionMark)) return decision
   const rest = decision.messages.filter((m) => !isSessionMark(m))
-  return rest.length === 0 ? { kind: 'reject' } : { ...decision, messages: rest }
+  const onlyHostContext = rest.every(message => {
+    const kind = (message as { source?: { kind?: unknown } } | null)?.source?.kind
+    return kind === 'runtime-context' || kind === 'skill-catalog' || kind === 'time-context'
+  })
+  return onlyHostContext ? { kind: 'reject' } : { ...decision, messages: rest }
 }
 
 /** A conversation whose log holds no turn yet is still blank to DSH, even after a command ran in it. */
