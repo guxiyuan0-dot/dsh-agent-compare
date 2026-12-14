@@ -17,7 +17,7 @@
 [![npm version](https://img.shields.io/npm/v/dsh-agent-compare?label=npm&color=3657f5&style=flat&labelColor=0b1b4f&logo=npm&logoColor=white)](https://www.npmjs.com/package/dsh-agent-compare)
 [![CI](https://img.shields.io/github/actions/workflow/status/lijiaqi-AI-Product-Manager/dsh-agent-compare/ci.yml?branch=main&label=CI&logo=github&logoColor=white&style=flat&labelColor=0b1b4f)](https://github.com/lijiaqi-AI-Product-Manager/dsh-agent-compare/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-4d6bfe?style=flat&labelColor=0b1b4f)](https://github.com/lijiaqi-AI-Product-Manager/dsh-agent-compare/blob/main/LICENSE)
-[![Tested on DSH 0.2.1-rc.5 and 0.2.2-rc.1](https://img.shields.io/badge/DSH%20tested-0.2.1--rc.5%20%2F%200.2.2--rc.1-4d6bfe?style=flat&labelColor=0b1b4f)](https://github.com/lijiaqi-AI-Product-Manager/dsh-agent-compare/blob/main/docs/demo.md)
+[![DSH 0.3.0-rc.1](https://img.shields.io/badge/DSH-0.3.0--rc.1-4d6bfe?style=flat&labelColor=0b1b4f)](https://github.com/lijiaqi-AI-Product-Manager/dsh-agent-compare/blob/main/package.json)
 
 <sub><a href="https://github.com/lijiaqi-AI-Product-Manager/dsh-agent-compare/blob/main/docs/npm-total-downloads.md">集計方法とランキングの出典</a></sub>
 
@@ -98,7 +98,7 @@ npm pack
 次のコマンドはアーカイブを Web プロファイル `web` にインストールします。
 
 ```bash
-dsh plugin --profile web add ./dsh-agent-compare-3.6.5.tgz
+dsh plugin --profile web add ./dsh-agent-compare-3.7.1.tgz
 ```
 
 </details>
@@ -271,6 +271,8 @@ npm run test:ui
 <a id="whats-new"></a>
 
 ## 更新内容
+
+**3.7.1** · DSH 0.3.0-rc.1 に対応しました。新しい会話で直接 A|B を開始しても、サイドバーから再び開けます。コピーの保存先を表示してコピーできます。最上位に HTML がなく、サブフォルダー内の `index.html` が 1 つだけの場合、相対パスの CSS と JavaScript も含めてプレビューできます。
 
 **3.6.5** · Node プロジェクトで npm、pnpm、Yarn が見つからない場合、A|B 設定からプラグイン専用の Node.js 24.23.0 をワンクリックでインストールでき、事前にバージョンと保存先が表示されます。システムにパッケージマネージャーがあるプロジェクトはこれまでどおり動作します。比較パネルは DSH になじむ線のデザインになり、主な操作には淡い青が付きます。@Ares-hl さんの貢献に感謝します。
 

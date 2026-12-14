@@ -17,7 +17,7 @@
 [![npm version](https://img.shields.io/npm/v/dsh-agent-compare?label=npm&color=3657f5&style=flat&labelColor=0b1b4f&logo=npm&logoColor=white)](https://www.npmjs.com/package/dsh-agent-compare)
 [![CI](https://img.shields.io/github/actions/workflow/status/lijiaqi-AI-Product-Manager/dsh-agent-compare/ci.yml?branch=main&label=CI&logo=github&logoColor=white&style=flat&labelColor=0b1b4f)](https://github.com/lijiaqi-AI-Product-Manager/dsh-agent-compare/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-4d6bfe?style=flat&labelColor=0b1b4f)](https://github.com/lijiaqi-AI-Product-Manager/dsh-agent-compare/blob/main/LICENSE)
-[![Tested on DSH 0.2.1-rc.5 and 0.2.2-rc.1](https://img.shields.io/badge/DSH%20tested-0.2.1--rc.5%20%2F%200.2.2--rc.1-4d6bfe?style=flat&labelColor=0b1b4f)](https://github.com/lijiaqi-AI-Product-Manager/dsh-agent-compare/blob/main/docs/demo.md)
+[![DSH 0.3.0-rc.1](https://img.shields.io/badge/DSH-0.3.0--rc.1-4d6bfe?style=flat&labelColor=0b1b4f)](https://github.com/lijiaqi-AI-Product-Manager/dsh-agent-compare/blob/main/package.json)
 
 <sub><a href="https://github.com/lijiaqi-AI-Product-Manager/dsh-agent-compare/blob/main/docs/npm-total-downloads.md">Métricas e fontes dos rankings</a></sub>
 
@@ -98,7 +98,7 @@ npm pack
 Este comando instala o arquivo no perfil Web `web`.
 
 ```bash
-dsh plugin --profile web add ./dsh-agent-compare-3.6.5.tgz
+dsh plugin --profile web add ./dsh-agent-compare-3.7.1.tgz
 ```
 
 </details>
@@ -264,6 +264,8 @@ A [CI](https://github.com/lijiaqi-AI-Product-Manager/dsh-agent-compare/actions/w
 <a id="whats-new"></a>
 
 ## Novidades por versão
+
+**3.7.1** · Compatível com DSH 0.3.0-rc.1. Inicie A|B em uma conversa vazia e reabra-a pela barra lateral. O painel de cópias permite copiar o caminho em uso. Se não houver HTML na raiz e existir apenas um `index.html` nas subpastas, a prévia carrega a página com seus estilos e scripts relativos.
 
 **3.6.5** · Quando um projeto Node não encontra npm, pnpm ou Yarn, os ajustes do A|B podem instalar com um clique um Node.js 24.23.0 privado, mostrando antes a versão e a pasta; projetos cujo gerenciador de pacotes o sistema já oferece continuam como antes. O painel de comparação é desenhado com linhas em sintonia com o DSH, e as ações principais têm um tom azul-claro. Obrigado a @Ares-hl pelas contribuições.
 

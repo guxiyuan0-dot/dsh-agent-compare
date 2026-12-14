@@ -1,8 +1,11 @@
 # Changelog
 
-## Unreleased
+## 3.7.1
 
-- The copy space now shows the root that is actually in use, and the guides say where copies, records and patches live and how to move that root. The profile's `home` wins over `AGENT_COMPARE_HOME`, which wins over `~/.dsh/agent-compare`; the default follows the user's home directory and not `DSH_HOME`. The root is resolved once at startup, so a change needs a full restart, existing copies are not migrated, and a short path is recommended on Windows. A newly created folder must also grant the current user full control: the DSH sandbox adds its own grant for every copy, and without it candidates fail with `WIN32_ACCESS_DENIED`. Addresses #248.
+- Support DSH 0.3.0-rc.1 alongside the existing 0.2 range. Other 0.3 builds require separate verification.
+- Start a comparison directly in an empty chat and return to it from the sidebar. The session marker does not request an extra model response. Thanks to @yyhiko10-boop for #243.
+- View and copy the active storage root in the copy space panel. The guide explains configuration precedence, restart and access to existing records. Thanks to @918521263yang-droid for #252.
+- Preview a unique nested `index.html` when the root has no HTML page. Styles and scripts resolve relative to the page. Multiple nested entries remain file results. Thanks to @Haooo-10086 for #255.
 
 ## 3.6.5
 

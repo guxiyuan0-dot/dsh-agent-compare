@@ -17,7 +17,7 @@
 [![npm version](https://img.shields.io/npm/v/dsh-agent-compare?label=npm&color=3657f5&style=flat&labelColor=0b1b4f&logo=npm&logoColor=white)](https://www.npmjs.com/package/dsh-agent-compare)
 [![CI](https://img.shields.io/github/actions/workflow/status/lijiaqi-AI-Product-Manager/dsh-agent-compare/ci.yml?branch=main&label=CI&logo=github&logoColor=white&style=flat&labelColor=0b1b4f)](https://github.com/lijiaqi-AI-Product-Manager/dsh-agent-compare/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-4d6bfe?style=flat&labelColor=0b1b4f)](https://github.com/lijiaqi-AI-Product-Manager/dsh-agent-compare/blob/main/LICENSE)
-[![Tested on DSH 0.2.1-rc.5 and 0.2.2-rc.1](https://img.shields.io/badge/DSH%20tested-0.2.1--rc.5%20%2F%200.2.2--rc.1-4d6bfe?style=flat&labelColor=0b1b4f)](https://github.com/lijiaqi-AI-Product-Manager/dsh-agent-compare/blob/main/docs/demo.md)
+[![DSH 0.3.0-rc.1](https://img.shields.io/badge/DSH-0.3.0--rc.1-4d6bfe?style=flat&labelColor=0b1b4f)](https://github.com/lijiaqi-AI-Product-Manager/dsh-agent-compare/blob/main/package.json)
 
 <sub><a href="https://github.com/lijiaqi-AI-Product-Manager/dsh-agent-compare/blob/main/docs/npm-total-downloads.md">집계 기준 및 순위 출처</a></sub>
 
@@ -98,7 +98,7 @@ npm pack
 다음 명령은 압축 파일을 웹 프로필 `web`에 설치합니다.
 
 ```bash
-dsh plugin --profile web add ./dsh-agent-compare-3.6.5.tgz
+dsh plugin --profile web add ./dsh-agent-compare-3.7.1.tgz
 ```
 
 </details>
@@ -264,6 +264,8 @@ Windows, Linux, macOS에서 네이티브 검증을 실행합니다. npm, pnpm, Y
 <a id="whats-new"></a>
 
 ## 업데이트 내역
+
+**3.7.1** · DSH 0.3.0-rc.1을 지원합니다. 새 대화에서 바로 시작한 A|B 비교를 사이드바에서 다시 열 수 있습니다. 복사본의 실제 저장 경로도 복사할 수 있습니다. 최상위에 HTML 파일이 없고 하위 폴더에 `index.html`이 하나만 있으면 상대 경로의 스타일과 스크립트까지 미리 보기에 반영됩니다.
 
 **3.6.5** · Node 프로젝트에서 npm, pnpm, Yarn을 찾지 못하면 A|B 설정에서 플러그인 전용 Node.js 24.23.0을 한 번에 설치할 수 있으며, 설치 전에 버전과 위치를 보여 줍니다. 시스템에 패키지 관리자가 있는 프로젝트는 이전과 같이 실행됩니다. 비교 패널은 DSH와 어울리는 선 디자인으로 바뀌었고, 주요 동작에는 옅은 파란색이 붙습니다. 기여해 주신 @Ares-hl 님께 감사드립니다.
 
