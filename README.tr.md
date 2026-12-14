@@ -17,7 +17,7 @@
 [![npm version](https://img.shields.io/npm/v/dsh-agent-compare?label=npm&color=3657f5&style=flat&labelColor=0b1b4f&logo=npm&logoColor=white)](https://www.npmjs.com/package/dsh-agent-compare)
 [![CI](https://img.shields.io/github/actions/workflow/status/lijiaqi-AI-Product-Manager/dsh-agent-compare/ci.yml?branch=main&label=CI&logo=github&logoColor=white&style=flat&labelColor=0b1b4f)](https://github.com/lijiaqi-AI-Product-Manager/dsh-agent-compare/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-4d6bfe?style=flat&labelColor=0b1b4f)](https://github.com/lijiaqi-AI-Product-Manager/dsh-agent-compare/blob/main/LICENSE)
-[![Tested on DSH 0.2.1-rc.5 and 0.2.2-rc.1](https://img.shields.io/badge/DSH%20tested-0.2.1--rc.5%20%2F%200.2.2--rc.1-4d6bfe?style=flat&labelColor=0b1b4f)](https://github.com/lijiaqi-AI-Product-Manager/dsh-agent-compare/blob/main/docs/demo.md)
+[![DSH 0.3.0-rc.1](https://img.shields.io/badge/DSH-0.3.0--rc.1-4d6bfe?style=flat&labelColor=0b1b4f)](https://github.com/lijiaqi-AI-Product-Manager/dsh-agent-compare/blob/main/package.json)
 
 <sub><a href="https://github.com/lijiaqi-AI-Product-Manager/dsh-agent-compare/blob/main/docs/npm-total-downloads.md">Ölçüm ve sıralama kaynakları</a></sub>
 
@@ -97,7 +97,7 @@ npm pack
 ```
 
 ```bash
-dsh plugin --profile web add ./dsh-agent-compare-3.6.5.tgz
+dsh plugin --profile web add ./dsh-agent-compare-3.7.1.tgz
 ```
 
 </details>
@@ -435,6 +435,8 @@ Bkz. [CONTRIBUTING.md](https://github.com/lijiaqi-AI-Product-Manager/dsh-agent-c
 <a id="whats-new"></a>
 
 ## Yenilikler
+
+**3.7.1** · DSH 0.3.0-rc.1 desteği eklendi. Boş bir sohbette başlattığınız A|B karşılaştırmasını kenar çubuğundan yeniden açabilirsiniz. Kopyalar panelinden geçerli dizin yolunu kopyalayabilirsiniz. Kök dizinde HTML yoksa ve alt dizinlerde tek bir `index.html` varsa önizleme, göreli yollarla tanımlanan stil ve betikleri de yükler.
 
 **3.6.5** · Bir Node projesi npm, pnpm veya Yarn bulamadığında A|B ayarları tek tıkla özel bir Node.js 24.23.0 kurabilir ve önce sürümü ve klasörü gösterir; paket yöneticisi sistemde bulunan projeler eskisi gibi çalışır. Karşılaştırma paneli DSH ile uyumlu çizgilerle çizilir ve ana eylemler açık mavi bir ton taşır. Katkıları için @Ares-hl'e teşekkürler.
 

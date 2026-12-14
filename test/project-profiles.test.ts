@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { mkdir, mkdtemp, writeFile } from 'node:fs/promises'
+import { mkdir, mkdtemp, symlink, writeFile } from 'node:fs/promises'
 import os from 'node:os'
 import path from 'node:path'
 import { defaultChecks, inspectProject, profileProject, projectRelative, staticEntry } from '../src/core/project.ts'
@@ -38,6 +38,24 @@ describe('project profiles', () => {
     expect(await staticEntry(await folder({ 'b.html': '', 'index.html': '' }))).toBe('index.html')
     expect(await staticEntry(await folder({ 'calculator.html': '', 'about.htm': '' }))).toBe('about.htm')
     expect(await staticEntry(await folder({ 'notes.txt': '' }))).toBeUndefined()
+  })
+
+  it('only falls back to a unique nested index.html after checking top-level pages', async () => {
+    const nested = { 'pages/test 1/index.html': '', 'pages/about.html': '' }
+    expect(await staticEntry(await folder({ ...nested, 'index.html': '' }))).toBe('index.html')
+    expect(await staticEntry(await folder({ ...nested, 'home.htm': '' }))).toBe('home.htm')
+    expect(await staticEntry(await folder({ 'demo/page.html': '' }))).toBeUndefined()
+    expect(await staticEntry(await folder({ ...nested, 'demo/index.html': '' }))).toBeUndefined()
+    expect(await profileProject(await folder({
+      ...nested, 'node_modules/pkg/index.html': '', '.git/docs/index.html': '', '.vite/index.html': '',
+    }))).toMatchObject({ profile: 'static', entry: 'pages/test 1/index.html' })
+  })
+
+  it('does not discover a nested page through a directory link', async () => {
+    const outside = await folder({ 'index.html': '' })
+    const root = await folder({})
+    await symlink(outside, path.join(root, 'linked'), process.platform === 'win32' ? 'junction' : 'dir')
+    expect(await staticEntry(root)).toBeUndefined()
   })
 
   it('derives shared commands only where the baseline can run them', async () => {

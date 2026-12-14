@@ -20,7 +20,7 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-4d6bfe?style=flat&labelColor=0b1b4f)](https://github.com/lijiaqi-AI-Product-Manager/dsh-agent-compare/blob/main/LICENSE)
 [![Source version](https://img.shields.io/github/package-json/v/lijiaqi-AI-Product-Manager/dsh-agent-compare?label=source&color=3657f5&style=flat&labelColor=0b1b4f)](https://github.com/lijiaqi-AI-Product-Manager/dsh-agent-compare/blob/main/package.json)
 [![Node.js ^22.22.2 || ^24.15.0 || >=26.0.0](https://img.shields.io/badge/Node.js-22%20%2F%2024%20%2F%2026%2B-238636?style=flat&labelColor=0b1b4f&logo=nodedotjs&logoColor=white)](https://github.com/lijiaqi-AI-Product-Manager/dsh-agent-compare/blob/main/package.json)
-[![Tested on DSH 0.2.1-rc.5 and 0.2.2-rc.1](https://img.shields.io/badge/DSH%20tested-0.2.1--rc.5%20%2F%200.2.2--rc.1-4d6bfe?style=flat&labelColor=0b1b4f)](https://github.com/lijiaqi-AI-Product-Manager/dsh-agent-compare/blob/main/docs/demo.md)
+[![DSH 0.3.0-rc.1](https://img.shields.io/badge/DSH-0.3.0--rc.1-4d6bfe?style=flat&labelColor=0b1b4f)](https://github.com/lijiaqi-AI-Product-Manager/dsh-agent-compare/blob/main/package.json)
 
 <sub><a href="https://github.com/lijiaqi-AI-Product-Manager/dsh-agent-compare/blob/main/docs/npm-total-downloads.md">统计口径与榜单来源</a></sub>
 
@@ -100,7 +100,7 @@ npm pack
 ```
 
 ```bash
-dsh plugin --profile web add ./dsh-agent-compare-3.6.5.tgz
+dsh plugin --profile web add ./dsh-agent-compare-3.7.1.tgz
 ```
 
 </details>
@@ -339,6 +339,8 @@ DSH 宿主没有提供会话创建接口（`ctx.agents.create`）时，会退回
 | `isolation` | `own-root` | `shared-root` 为实验性的旧方式 |
 | `home` | `~/.dsh/agent-compare` | 记录、补丁、截图和副本的位置 |
 
+`home` 决定记录、补丁、截图和副本放在哪个根目录。优先级是 `home`、环境变量 `AGENT_COMPARE_HOME`、`~/.dsh/agent-compare`；默认值按当前用户的主目录解析，不跟随 `DSH_HOME`。根目录只在启动时解析一次，改完要完全退出并重启 DSH 才生效；已有副本和记录不会自动迁移，仍留在旧目录。Windows 上建议用较短路径，例如 `F:\ac`；请使用自己有权管理权限的专用目录，否则沙箱可能无法给副本授权，导致 `WIN32_ACCESS_DENIED` 失败。副本空间面板会显示当前生效的根目录，改过之后可以对照副本的实际位置。
+
 <a id="repository-acceptance-agent-comparejson"></a>
 
 ### 仓库自定义验收：`.agent-compare.json`
@@ -472,6 +474,8 @@ node scripts/preview-ui.mjs
 <a id="whats-new"></a>
 
 ## 版本更新
+
+**3.7.1** · 支持 DSH 0.3.0-rc.1。新会话里直接发起 A|B，切走后也能从侧栏找回。副本空间现在可以查看和复制实际根目录。根目录没有网页时，只有一个子目录含有 `index.html` 就能直接预览，样式和脚本按页面所在目录加载。
 
 **3.6.5** · Node 项目找不到 npm、pnpm 或 Yarn 时，可以在 A|B 设置区一键安装插件私有的 Node.js 24.23.0，点之前就能看到版本和安装位置；系统里已有包管理器的项目照旧运行。比较面板改为与 DSH 一致的线条风格，主操作带淡蓝底色。感谢 @Ares-hl 的贡献。
 

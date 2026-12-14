@@ -1,5 +1,12 @@
 # Changelog
 
+## 3.7.1
+
+- Support DSH 0.3.0-rc.1 alongside the existing 0.2 range. Other 0.3 builds require separate verification.
+- Start a comparison directly in an empty chat and return to it from the sidebar. The session marker does not request an extra model response. Thanks to @yyhiko10-boop for #243.
+- View and copy the active storage root in the copy space panel. The guide explains configuration precedence, restart and access to existing records. Thanks to @918521263yang-droid for #252.
+- Preview a unique nested `index.html` when the root has no HTML page. Styles and scripts resolve relative to the page. Multiple nested entries remain file results. Thanks to @Haooo-10086 for #255.
+
 ## 3.6.5
 
 - A Node project whose npm, pnpm or Yarn cannot be found can install a private Node.js 24.23.0 with one click from the A|B settings. The settings name the version and the folder before the install starts. The archive comes from npmmirror first, then nodejs.org, and must match the official SHA-256 built into the plugin; its Corepack provides pnpm and Yarn. A project whose package manager the system already provides never uses it and runs exactly as before. To remove the runtime, delete `<AgentCompare home>/node`. Thanks to @Ares-hl for #237 and #242.

@@ -32,7 +32,7 @@ import { profileProject, type ProjectProfile } from '../core/project.ts'
 import { checkEnableGit, enableGit, resolveWorkspace } from '../core/workspace.ts'
 import { comparisonPlan, contextRequestOf, defaultPreferences, parseContextSelection, parsePreferences, parseUiSubmission, PreferencesStore, type ComparisonPlan } from './preferences.ts'
 import { buildConversationContext, ChangedContextSelectionError, CONTEXT_CHARS, listedEntries, MESSAGE_CHARS, type ConversationContext } from './conversation-context.ts'
-import { StepMemory, withComparisonNotes, type StepDecision, type StepPayload } from './step-memory.ts'
+import { StepMemory, withComparisonNotes, SESSION_MARK_TEXT, needsSessionMark, type StepDecision, type StepPayload } from './step-memory.ts'
 import { historyPage, HistoryQueryError } from './history.ts'
 import { observedRoute, selectedRoute } from './routes.ts'
 import { createProjectProcess, projectRuntime, type ManagedPnpm, type ProjectSandbox } from './project-process.ts'
@@ -62,6 +62,16 @@ export interface Config {
   maxActiveRuns?: number
   /** Where run records, patches and copies live. */
   home?: string
+}
+
+/**
+ * Which root the store actually uses. The profile's `home` wins, then the
+ * `AGENT_COMPARE_HOME` environment variable, then `~/.dsh/agent-compare`
+ * (see `defaultHome`). The panel shows this resolved value, so a configured
+ * root can be compared with where the copies really are.
+ */
+export function storeHome(config: { home?: string }): string {
+  return config.home ?? defaultHome()
 }
 
 const ROUTE = '/agent-compare/api'
@@ -480,7 +490,7 @@ export async function apply(ctx: HostCtx, config: Config = {}): Promise<void> {
     sessionController: ctx.get('sessionController') as SessionController<AgentLike> | undefined,
     scrubbedParentEnv: await environmentContract,
   })
-  const store = new RunStore(config.home ?? defaultHome())
+  const store = new RunStore(storeHome(config))
   ctx.effect(() => ctx.on('system-prompt/assemble', (_assembly: ComparisonAssembly, context: { agent?: AgentLike; scope?: unknown; signal?: AbortSignal }, next: () => Promise<ComparisonAssembly>) => withCurrentComparisonState(context, next, {
     latest: async sessionId => (await store.list()).filter(record => record.sessionId === sessionId).sort((a, b) => b.updatedAt - a.updatedAt || b.rev - a.rev)[0],
     warn: message => ctx.logger.warn(message),
@@ -627,6 +637,15 @@ export async function apply(ctx: HostCtx, config: Config = {}): Promise<void> {
             ...(conversationContext ? { conversationContext } : {}),
             ...(input.minutes === undefined ? {} : { generationMs: input.minutes * 60_000 }),
           })
+          // A comparison started in a blank conversation runs as a command, so DSH never opens a turn and keeps
+          // treating the conversation as blank: it drops out of the sidebar once the user navigates away.
+          // Queue a marker message so DSH opens a turn of its own; the pre-step rejects it (see step-memory.ts).
+          try {
+            if (needsSessionMark(agent.session.snapshotEvents(0))) {
+              const create = ((await import('@deepseek-ai/dsh-llm' as string)) as { createUserMessage: (m: unknown) => unknown }).createUserMessage
+              agent.followup(create({ content: [{ type: 'text', text: SESSION_MARK_TEXT }], source: { kind: 'agent-compare', runId: r.runId, milestone: 'session-open' } }))
+            }
+          } catch { /* A marker failure must never affect the comparison itself. */ }
           return { kind: 'success', text: commandResultText(r.runId) }
         } catch (error) {
           // DSH stops a command when its page closes or the user stops it; the
@@ -688,6 +707,9 @@ export async function apply(ctx: HostCtx, config: Config = {}): Promise<void> {
   const api: Record<string, Handler> = {
     // Lets the interface notice it was updated while DSH still runs an older backend.
     async version() { return { pluginVersion: version } },
+    // The resolved root of records, patches and copies; the copy-space panel
+    // shows it so a configured `home` can be checked against the real copies.
+    async home() { return { home: store.home } },
     async preferences(b, signal) {
       const agent = await agentFor(b, signal)
       return b.value === undefined ? preferences.load(agent.session.id) : preferences.save(agent.session.id, b.value)

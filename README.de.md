@@ -17,7 +17,7 @@
 [![npm version](https://img.shields.io/npm/v/dsh-agent-compare?label=npm&color=3657f5&style=flat&labelColor=0b1b4f&logo=npm&logoColor=white)](https://www.npmjs.com/package/dsh-agent-compare)
 [![CI](https://img.shields.io/github/actions/workflow/status/lijiaqi-AI-Product-Manager/dsh-agent-compare/ci.yml?branch=main&label=CI&logo=github&logoColor=white&style=flat&labelColor=0b1b4f)](https://github.com/lijiaqi-AI-Product-Manager/dsh-agent-compare/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-4d6bfe?style=flat&labelColor=0b1b4f)](https://github.com/lijiaqi-AI-Product-Manager/dsh-agent-compare/blob/main/LICENSE)
-[![Tested on DSH 0.2.1-rc.5 and 0.2.2-rc.1](https://img.shields.io/badge/DSH%20tested-0.2.1--rc.5%20%2F%200.2.2--rc.1-4d6bfe?style=flat&labelColor=0b1b4f)](https://github.com/lijiaqi-AI-Product-Manager/dsh-agent-compare/blob/main/docs/demo.md)
+[![DSH 0.3.0-rc.1](https://img.shields.io/badge/DSH-0.3.0--rc.1-4d6bfe?style=flat&labelColor=0b1b4f)](https://github.com/lijiaqi-AI-Product-Manager/dsh-agent-compare/blob/main/package.json)
 
 <sub><a href="https://github.com/lijiaqi-AI-Product-Manager/dsh-agent-compare/blob/main/docs/npm-total-downloads.md">Kennzahlen und Ranglistenquellen</a></sub>
 
@@ -98,7 +98,7 @@ npm pack
 Der Befehl installiert das Archiv im Web-Profil `web`.
 
 ```bash
-dsh plugin --profile web add ./dsh-agent-compare-3.6.5.tgz
+dsh plugin --profile web add ./dsh-agent-compare-3.7.1.tgz
 ```
 
 </details>
@@ -264,6 +264,8 @@ Die [CI](https://github.com/lijiaqi-AI-Product-Manager/dsh-agent-compare/actions
 <a id="whats-new"></a>
 
 ## Neuerungen nach Version
+
+**3.7.1** · Unterstützt DSH 0.3.0-rc.1. Ein direkt im leeren Chat gestarteter A|B-Vergleich lässt sich über die Seitenleiste wieder öffnen. Der aktive Speicherpfad kann im Kopienbereich kopiert werden. Fehlt im Stammverzeichnis eine HTML-Seite, öffnet die Vorschau eine eindeutige `index.html` aus einem Unterordner mit relativen Styles und Skripten.
 
 **3.6.5** · Findet ein Node-Projekt npm, pnpm oder Yarn nicht, können die A|B-Einstellungen mit einem Klick ein privates Node.js 24.23.0 installieren und nennen vorher Version und Ordner; Projekte, deren Paketmanager das System bereitstellt, laufen wie bisher. Das Vergleichsfenster ist mit Linien im Stil von DSH gezeichnet, Hauptaktionen tragen einen hellblauen Ton. Danke an @Ares-hl für diese Beiträge.
 
