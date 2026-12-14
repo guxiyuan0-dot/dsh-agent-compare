@@ -47,12 +47,12 @@ export interface ProfiledProject {
     readonly info: ProjectInfo;
     /** The server script of `node-web`. */
     readonly script?: 'dev' | 'start';
-    /** The page `static` serves at `/`. */
+    /** The page `static` opens, relative to the project directory. */
     readonly entry?: string;
     /** Why a package.json could not be used (its install and scripts are skipped). */
     readonly note?: string;
 }
-/** The page a static site opens with: `index.html`, else the first top-level HTML file. */
+/** Prefer top-level pages. Only fall back to a nested index.html when it is unambiguous. */
 export declare function staticEntry(dir: string): Promise<string | undefined>;
 export declare function profileProject(dir: string): Promise<ProfiledProject>;
 /** Whether a profile installs dependencies and runs package scripts. */
