@@ -280,6 +280,8 @@ try {
     ['fr', 'Langue de l’interface', 'Version A', 'Minimaliste'],
     ['de', 'Sprache der Oberfläche', 'Variante A', 'Minimalistisch'],
     ['tr', 'Arayüz dili', 'Aday A', 'Minimal'],
+    ['ru', 'Язык интерфейса', 'Вариант A', 'Минималистичный'],
+    ['ar', 'لغة الواجهة', 'النسخة A', 'بسيط'],
   ]
   const languageSelect = page.locator('dialog[open] .ac-language select')
   for (const [locale, name, candidate, minimal] of localized) {
@@ -287,6 +289,7 @@ try {
     await page.getByRole('combobox', { name, exact: true }).first().waitFor()
     const candidateRegion = page.getByRole('region', { name: candidate, exact: true })
     await candidateRegion.waitFor()
+    check(await candidateRegion.evaluate((element, language) => getComputedStyle(element).direction === (language === 'ar' ? 'rtl' : 'ltr'), locale), locale + ' must honor reading direction')
     check(await languageSelect.inputValue() === locale, locale + ' must synchronize the visible language selector')
     check(await candidateRegion.evaluate((element, language) => element.closest('[lang]')?.lang === language, locale), locale + ' must be announced to assistive technology')
     check((await page.locator('.ac-strategy').allTextContents()).some(text => text.includes(minimal)), locale + ' must localize revealed styles')
@@ -300,6 +303,15 @@ try {
     await page.locator('.ac-header-tools .ac-language select').selectOption(locale)
     await page.getByRole('combobox', { name, exact: true }).first().waitFor()
     const panel = page.locator('.ac-composer-settings')
+    // Switching writing direction can move a selected button without resizing its container.
+    await page.evaluate(() => document.fonts.ready.then(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve(true))))))
+    const positions = await panel.locator('.ac-seg.ac-lensed').evaluateAll(groups => groups.flatMap(group => {
+      const button = group.querySelector(':scope > button.on')
+      if (!button || !button.offsetWidth) return []
+      return [group.dataset.lens === [button.offsetLeft, button.offsetTop, button.offsetWidth, button.offsetHeight].join(',')]
+    }))
+    check(positions.length > 0 && positions.every(Boolean), locale + ' must place every highlight on its selected button')
+    check(await panel.evaluate((el, language) => el.dir === (language === 'ar' ? 'rtl' : 'ltr'), locale), locale + ' settings must announce their direction')
     check(await panel.evaluate(root => root.scrollWidth <= root.clientWidth + 1), locale + ' settings must fit at 390px')
     const clipped = await panel.locator('button,select,input').evaluateAll(elements => elements.filter(element => {
       const r = element.getBoundingClientRect(), root = element.closest('.ac-composer-settings').getBoundingClientRect()

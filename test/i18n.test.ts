@@ -26,6 +26,8 @@ describe('interface language', () => {
   })
   it('matches regional settings in priority order and uses English when none match', () => {
     expect(deviceLocale(['it-IT', 'ko-KR', 'ja'])).toBe('ko')
+    expect(deviceLocale(['ar-EG', 'en'])).toBe('ar')
+    expect(deviceLocale(['ru_RU'])).toBe('ru')
     expect(deviceLocale(['PT_pt'])).toBe('pt-BR')
     expect(deviceLocale(['zh-Hant-TW'])).toBe('zh-CN')
     expect(deviceLocale(['en-GB', 'fr'])).toBe('en')
@@ -49,7 +51,7 @@ describe('interface language', () => {
   it('uses the singular comparison noun in the history counter', () => {
     for (const [index, locale] of interfaceLanguages.entries()) {
       setLanguagePreference(locale)
-      expect(t('次比较', { count: 1 })).toBe(['次比较', 'comparison', '件の比較', '회 비교', 'comparación', 'comparação', 'comparaison', 'Vergleich', 'karşılaştırma'][index])
+      expect(t('次比较', { count: 1 })).toBe(['次比较', 'comparison', '件の比較', '회 비교', 'comparación', 'comparação', 'comparaison', 'Vergleich', 'karşılaştırma', 'сравнение', 'مقارنة'][index])
       expect(t('次比较', { count: 2 })).toBe(t('次比较'))
     }
   })

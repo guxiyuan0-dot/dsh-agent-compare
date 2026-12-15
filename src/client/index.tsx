@@ -602,12 +602,12 @@ function ComposerSettings({ sessionId, session, onExpand }: { sessionId: string;
   const blind = p.blind !== false
   if (!mode.loaded) {
     if (!mode.error) return null
-    return <section lang={currentLocale()} className="ac-root ac-composer-settings" aria-label={t("A|B 比较设置")}><Styles />
+    return <section lang={currentLocale()} dir={currentLocale() === 'ar' ? 'rtl' : 'ltr'} className="ac-root ac-composer-settings" aria-label={t("A|B 比较设置")}><Styles />
       <div className="ac-feedback" role="alert"><Diagnostic text={mode.error} /><button className="ac-text-btn" onClick={() => { void loadMode(sessionId) }}>{t("重新读取设置")}</button></div>
     </section>
   }
   if (!enabled && !mode.error && !mode.saveError) return null
-  return <section lang={currentLocale()} className="ac-root ac-composer-settings" aria-label={t("A|B 比较设置")}><Styles />
+  return <section lang={currentLocale()} dir={currentLocale() === 'ar' ? 'rtl' : 'ltr'} className="ac-root ac-composer-settings" aria-label={t("A|B 比较设置")}><Styles />
     <div className="ac-settings-head"><span className="ac-logo">A|B</span><div><b>{p.mode === "same-model" && versions === 2 && blind && p.generationMinutes === 30 && !p.tokenBudget && !p.styles?.some(choice=>choice.note) && styles[0]?.id === "conservative" && styles[1]?.id === "bold" && (p.contextMode ?? "recent") === "recent" && (p.contextTurns ?? 3) === 3 ? t("推荐设置") : t("自定义设置")}</b><span>{t("{0} · {1} 版 · {2} · 每版 {3} 分钟", { 0: p.mode === 'same-model' ? t("同一模型 · 不同风格") : t("不同模型 · 同一风格"), 1: versions, 2: blind ? t("盲选") : t("公开对比"), 3: p.generationMinutes })}</span></div><button className="ac-text-btn" onClick={toggleSettings} aria-expanded={!mode.collapsed}>{mode.collapsed ? t("展开设置") : t("收起")}</button><button className="ac-icon-btn" onClick={close} disabled={busy} aria-label={t("退出 A|B 模式")}><IconClose /></button></div>
     <UsageEstimate draft={state?.draft ?? ''} versions={versions} limit={p.tokenBudget} />
     {setup?.capabilities?.ok === false && <div className="ac-feedback" role="alert">{t("当前 DSH ")}{setup.dshVersion ?? t("（版本未知）")}{t(" 缺少比较所需接口：")}{setup.capabilities.missing.join('、')}{t("。请升级或回退至已验证版本；比较记录和草稿保留。")}</div>}
@@ -724,13 +724,13 @@ function ComposerDockState({ sessionId, session }: { sessionId: string; session?
     setCollapsed(false)
   }
   return <>
-    {(runId || mode.preferences.enabled) && <div lang={currentLocale()} className="ac-root ac-notice-root"><Styles /><StaleBackendNotice call={call} /></div>}
-    {capabilityError && <div lang={currentLocale()} className="ac-root"><Styles /><div className="ac-feedback ac-prerequisite" role="alert"><span><Diagnostic text={capabilityError} /></span><div className="ac-prerequisite-actions"><button className="ac-text-btn" onClick={() => { void loadMode(sessionId) }}>{t("重新检查接口")}</button><button className="ac-text-btn" onClick={() => setOpen(sessionId)}>{t("比较记录")}</button></div></div></div>}
-    {runId && <section lang={currentLocale()} className="ac-root ac-conversation-run" aria-label={t("本对话的 A|B 结果")}><Styles /><RunRing />
+    {(runId || mode.preferences.enabled) && <div lang={currentLocale()} dir={currentLocale() === 'ar' ? 'rtl' : 'ltr'} className="ac-root ac-notice-root"><Styles /><StaleBackendNotice call={call} /></div>}
+    {capabilityError && <div lang={currentLocale()} dir={currentLocale() === 'ar' ? 'rtl' : 'ltr'} className="ac-root"><Styles /><div className="ac-feedback ac-prerequisite" role="alert"><span><Diagnostic text={capabilityError} /></span><div className="ac-prerequisite-actions"><button className="ac-text-btn" onClick={() => { void loadMode(sessionId) }}>{t("重新检查接口")}</button><button className="ac-text-btn" onClick={() => setOpen(sessionId)}>{t("比较记录")}</button></div></div></div>}
+    {runId && <section lang={currentLocale()} dir={currentLocale() === 'ar' ? 'rtl' : 'ltr'} className="ac-root ac-conversation-run" aria-label={t("本对话的 A|B 结果")}><Styles /><RunRing />
       {collapsed && <div className="ac-conversation-run-head"><b>{t("本次比较")}</b><span className="ac-meta">{runId}</span><span className="ac-spacer" /><button className="ac-text-btn" onClick={() => setOpen(sessionId)}>{t("记录与教程")}</button><button className="ac-text-btn" onClick={expandResult}>{t("展开结果")}</button></div>}
       <div className="ac-conversation-run-scroll" hidden={collapsed}><RunView key={runId} runId={runId} sessionId={sessionId} compact {...(latest?.runId === runId ? { initial: latest } : {})} onExpand={() => setOpen(sessionId, runId)} onCollapse={() => setCollapsed(true)} /></div>
     </section>}
-    {error && (blank || mode.preferences.enabled || mode.refreshVersion) ? <div lang={currentLocale()} className="ac-root"><div className="ac-feedback" role="alert"><span>{t("读取比较记录失败：")}<Diagnostic text={error} /></span></div></div> : null}
+    {error && (blank || mode.preferences.enabled || mode.refreshVersion) ? <div lang={currentLocale()} dir={currentLocale() === 'ar' ? 'rtl' : 'ltr'} className="ac-root"><div className="ac-feedback" role="alert"><span>{t("读取比较记录失败：")}<Diagnostic text={error} /></span></div></div> : null}
     <ComposerSettings sessionId={sessionId} session={session} onExpand={() => { if (phoneComposer()) setCollapsed(true) }} />
   </>
 }
@@ -1359,7 +1359,7 @@ function RunView({ runId, sessionId, initial, compact, onDone, onExpand, onColla
   )
   if (!compact) return body
   return (
-    <div lang={currentLocale()} className="ac-root ac-inline" data-state={run.state} role="group" aria-label={t("A|B 比较 {0}", { 0: run.runId })}>
+    <div lang={currentLocale()} dir={currentLocale() === 'ar' ? 'rtl' : 'ltr'} className="ac-root ac-inline" data-state={run.state} role="group" aria-label={t("A|B 比较 {0}", { 0: run.runId })}>
       <Styles />
       {run.state === 'running' && <RunRing />}
       <div className="ac-inline-head">
@@ -1379,9 +1379,9 @@ function CommandView({ node, sessionId }: { node: { name?: string; args?: string
   const runId = runIdIn(node.outcome?.text)
   let task = node.args?.trim() ?? ''
   if (task.startsWith('@ui ')) { try { task = (JSON.parse(task.slice(4)) as { task?: string }).task ?? t("示例任务") } catch { task = '' } }
-  if (node.outcome === null) return <div lang={currentLocale()} className="ac-root ac-inline"><Styles /><div className="ac-inline-note"><span className="ac-spin" style={{ display: 'inline-block', marginRight: 8 }} />{t("正在准备 A|B 比较：")}{task.slice(0, 400)}</div></div>
+  if (node.outcome === null) return <div lang={currentLocale()} dir={currentLocale() === 'ar' ? 'rtl' : 'ltr'} className="ac-root ac-inline"><Styles /><div className="ac-inline-note"><span className="ac-spin" style={{ display: 'inline-block', marginRight: 8 }} />{t("正在准备 A|B 比较：")}{task.slice(0, 400)}</div></div>
   if (node.outcome.kind !== 'success' || runId === undefined) {
-    return <div lang={currentLocale()} className="ac-root ac-inline"><Styles /><div className="ac-fail" style={{ height: 'auto' }}><b>{t("A|B 比较没有开始")}</b><Diagnostic text={node.outcome.text ?? ''} /></div></div>
+    return <div lang={currentLocale()} dir={currentLocale() === 'ar' ? 'rtl' : 'ltr'} className="ac-root ac-inline"><Styles /><div className="ac-fail" style={{ height: 'auto' }}><b>{t("A|B 比较没有开始")}</b><Diagnostic text={node.outcome.text ?? ''} /></div></div>
   }
   return <RunView runId={runId} compact {...(sessionId ? { sessionId, onExpand: () => setOpen(sessionId, runId) } : {})} />
 }
@@ -1411,10 +1411,10 @@ function ToolView(props: { sessionId?: string; callId?: string; phase?: string; 
     mode.refreshVersion = (mode.refreshVersion ?? 0) + 1
     publishMode(mode)
   }, [found, props.sessionId])
-  if (found === undefined) return <div lang={currentLocale()} className="ac-root ac-inline"><Styles /><div className="ac-inline-note">{props.phase === 'result' ? t("A|B 比较未取得运行编号，请查看此工具的返回结果。") : <><span className="ac-spin" style={{ display: 'inline-block', marginRight: 8 }} />{t("正在准备 A|B 比较…")}</>}</div></div>
+  if (found === undefined) return <div lang={currentLocale()} dir={currentLocale() === 'ar' ? 'rtl' : 'ltr'} className="ac-root ac-inline"><Styles /><div className="ac-inline-note">{props.phase === 'result' ? t("A|B 比较未取得运行编号，请查看此工具的返回结果。") : <><span className="ac-spin" style={{ display: 'inline-block', marginRight: 8 }} />{t("正在准备 A|B 比较…")}</>}</div></div>
   const sid = props.sessionId
   if (!sid) return <RunView key={found} runId={found} compact />
-  return <div lang={currentLocale()} className="ac-root ac-inline ac-tool-summary" role="group" aria-label={t("A|B 工具记录 {0}", { 0: found })}><Styles /><div className="ac-inline-note">{t("本次比较 · ")}{found}{t("。进度、预览和采用记录持续保留。")}<button className="ac-text-btn" onClick={() => setOpen(sid, found)}>{t("查看本次比较")}</button></div></div>
+  return <div lang={currentLocale()} dir={currentLocale() === 'ar' ? 'rtl' : 'ltr'} className="ac-root ac-inline ac-tool-summary" role="group" aria-label={t("A|B 工具记录 {0}", { 0: found })}><Styles /><div className="ac-inline-note">{t("本次比较 · ")}{found}{t("。进度、预览和采用记录持续保留。")}<button className="ac-text-btn" onClick={() => setOpen(sid, found)}>{t("查看本次比较")}</button></div></div>
 }
 /** The composer owns comparison mode; history never replaces its entry point. */
 function AbModeButton({ sessionId }: { sessionId: string }): React.ReactElement {
@@ -1635,7 +1635,7 @@ function Sheet({ sessionId, runId, tab, trigger }: { sessionId: string; runId?: 
     if (next === 'history') void refreshList()
   }
   return (
-    <div lang={currentLocale()} className="ac-root">
+    <div lang={currentLocale()} dir={currentLocale() === 'ar' ? 'rtl' : 'ltr'} className="ac-root">
       <Styles /><div className="ac-mask" onClick={() => setOpen(undefined)} />
       <dialog ref={sheet} className="ac-sheet" role="dialog" aria-modal="true" aria-label="AgentCompare" tabIndex={-1}
         onCancel={event => { event.preventDefault(); setOpen(undefined) }}
@@ -1666,7 +1666,7 @@ function Sheet({ sessionId, runId, tab, trigger }: { sessionId: string; runId?: 
 }
 function HeaderButton({ sessionId }: { sessionId: string }): React.ReactElement {
   return (
-    <div lang={currentLocale()} className="ac-root ac-header-tools" role="group" aria-label={t("AgentCompare 导航")}>
+    <div lang={currentLocale()} dir={currentLocale() === 'ar' ? 'rtl' : 'ltr'} className="ac-root ac-header-tools" role="group" aria-label={t("AgentCompare 导航")}>
       <Styles />
       <LanguageControl compact />
       <button data-ac-history="true" className="ac-header-btn" title={t("AgentCompare：比较记录")} aria-label={t("打开 AgentCompare 比较记录")} onClick={event => setOpen(sessionId, undefined, undefined, event.currentTarget)}><span className="ac-header-label">{t("比较记录")}</span><svg className="ac-header-glyph" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2 3v4h4M2.2 6A6 6 0 1 1 2 10M8 4v4l2.5 1.5" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" /></svg></button>

@@ -9,7 +9,7 @@ export function LanguageControl({ compact = false }: { compact?: boolean }): Rea
     <span className={compact ? 'ac-sr' : ''}>{t('界面语言')}</span>
     <select aria-label={t('界面语言')} value={languagePreference()} onChange={event => setLanguagePreference(event.target.value as LocalePreference)}>
       <option value="auto">{t(compact ? '自动' : '跟随系统')}</option>
-      {interfaceLanguages.map(locale => <option key={locale} value={locale} lang={locale} title={languageNames[locale]}>{compact && locale === 'pt-BR' ? 'Português' : languageNames[locale]}</option>)}
+      {interfaceLanguages.map(locale => <option key={locale} value={locale} lang={locale} dir={locale === 'ar' ? 'rtl' : 'ltr'} title={languageNames[locale]}>{compact && locale === 'pt-BR' ? 'Português' : languageNames[locale]}</option>)}
     </select>
   </label>
 }
@@ -40,6 +40,6 @@ export function Diagnostic({ text }: { text?: string }): React.ReactElement | nu
   return <span className="ac-diagnostic" lang={currentLocale()}>
     <span>{t('查看原始诊断以了解详情。')}</span>{' '}
     <button type="button" className="ac-text-btn" aria-expanded={expanded} onClick={() => setExpanded(value => !value)}>{t('原始诊断')}</button>
-    <span className="ac-original-diagnostic" hidden={!expanded} lang="zh-CN">{text}</span>
+    <span className="ac-original-diagnostic" hidden={!expanded} lang="zh-CN" dir="auto">{text}</span>
   </span>
 }

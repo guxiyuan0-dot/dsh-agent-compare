@@ -138,6 +138,13 @@ export const STUDIO = `
  .ac-root .ac-card .ac-pill{font-size:13px}
 }
 @media(forced-colors:active){.ac-root .ac-card,.ac-root .ac-logo,.ac-root .ac-pill{border:1px solid CanvasText}}
+.ac-root[dir=rtl]{text-align:start;letter-spacing:normal}
+.ac-root[dir=rtl] :is(.ac-md, .ac-fail, .ac-note, .ac-steps, .ac-history, .ac-bar-text){text-align:start}
+.ac-root[dir=rtl] :is(code,pre,kbd,.ac-label,.ac-project-path,.ac-location input,input[type=number],.ac-elapsed,.ac-steps-count time){direction:ltr;unicode-bidi:isolate}
+.ac-root[dir=rtl] :is(.ac-project-path,.ac-location input,pre,code){text-align:left}
+.ac-root[dir=rtl] :is(.ac-browser,.ac-preview-stage,.ac-shot){direction:ltr}
+.ac-root[dir=rtl] :is(.ac-md p,.ac-md li,.ac-original-diagnostic){unicode-bidi:plaintext}
+.ac-root[dir=rtl] .ac-md :is(ul,ol){padding-right:1.4em;padding-left:0}
 .ac-root .ac-location{overflow-wrap:anywhere;color:var(--ac-reading-soft);font-size:13px}
 .ac-root .ac-location input{display:block;padding:8px;width:100%;min-width:0;box-sizing:border-box;border-radius:8px;border:1px solid var(--ac-soft-edge);background:var(--ac-bg);color:var(--ac-fg);margin:6px 0}
 .ac-root .ac-location .ac-row{margin-top:8px;flex-wrap:wrap}

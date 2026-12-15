@@ -5,7 +5,7 @@ import { additionalLanguages, translations } from './locales.js'
 export type Locale = 'zh-CN' | 'en' | typeof additionalLanguages[number]
 export const languageNames: Readonly<Record<Locale, string>> = {
   'zh-CN': '中文', en: 'English', ja: '日本語', ko: '한국어', es: 'Español',
-  'pt-BR': 'Português (BR)', fr: 'Français', de: 'Deutsch', tr: 'Türkçe',
+  'pt-BR': 'Português (BR)', fr: 'Français', de: 'Deutsch', tr: 'Türkçe', ru: 'Русский', ar: 'العربية',
 }
 export const interfaceLanguages = ['zh-CN', 'en', ...additionalLanguages] as const
 const available = new Map<string, Locale>(interfaceLanguages.map(locale => [locale.slice(0, 2), locale]))
@@ -59,7 +59,7 @@ export function setLanguagePreference(value: LocalePreference): void {
 // History displays the count and noun in separate elements. Keep the noun localized even for a single comparison.
 const singleComparison: Readonly<Record<Locale, string>> = {
   'zh-CN': '次比较', en: 'comparison', ja: '件の比較', ko: '회 비교', es: 'comparación',
-  'pt-BR': 'comparação', fr: 'comparaison', de: 'Vergleich', tr: 'karşılaştırma',
+  'pt-BR': 'comparação', fr: 'comparaison', de: 'Vergleich', tr: 'karşılaştırma', ru: 'сравнение', ar: 'مقارنة',
 }
 const reverse = new Map(Object.entries(messages).map(([source, translated]) => [translated, source]))
 const fill = (text: string, parameters?: Parameters): string => text.replace(/\{(\d+)\}/g, (original, key: string) => parameters?.[key] === undefined ? original : String(parameters[key]))

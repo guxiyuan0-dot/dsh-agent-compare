@@ -17,6 +17,20 @@ const result = await build({
   charset: 'utf8',
   define: { __AC_CLIENT_VERSION__: JSON.stringify(version) },
   external: ['react'],
+  // Keep the editable dictionary grouped by message. Grouping translations
+  // by language in the bundle lets gzip reuse nearby words and phrases.
+  plugins: [{ name: 'translation-columns', setup(builder) {
+    builder.onLoad({ filter: /[/\\]client[/\\]translations\.json$/ }, async ({ path }) => {
+      const rows = JSON.parse(await readFile(path, 'utf8'))
+      const keys = Object.keys(rows)
+      const columns = rows[keys[0]].map((_, i) => keys.map(key => rows[key][i]))
+      return { loader: 'js', contents: [
+        'const keys = ' + JSON.stringify(keys),
+        'const columns = ' + JSON.stringify(columns),
+        'export default Object.fromEntries(keys.map((key,i) => [key,columns.map(column => column[i])]))',
+      ].join(';') }
+    })
+  } }],
   minifyWhitespace: true,
   minifySyntax: true,
   minifyIdentifiers: true,

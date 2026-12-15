@@ -184,7 +184,7 @@ export function ReplyBlock({ text, label }: { text: string; label: string }): Re
   const long = text.length > 140 || text.split('\n').length > 3
   return <section className={`ac-reply${long && !open ? ' folded' : ''}`} aria-label={t('候选 {0} 的回复', { 0: label })}>
     <div className="ac-reply-head"><b>{t('回复')}</b><span className="ac-spacer" /><CopyButton text={text} label={t('复制')} title={t('复制这一版回复的原文')} /></div>
-    <div className="ac-reply-body ac-md"><Markdown text={text} /></div>
+    <div className="ac-reply-body ac-md" dir="auto"><Markdown text={text} /></div>
     {long && <button type="button" className="ac-text-btn ac-reply-more" aria-expanded={open} onClick={() => setOpen(v => !v)}>{open ? t('收起') : t('展开全文')}</button>}
   </section>
 }
