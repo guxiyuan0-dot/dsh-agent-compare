@@ -1,10 +1,10 @@
 # 释放工作副本 / Release comparison copies
 
-在主对话的比较结果或历史记录中，完成选择后点“查看副本空间”。先核对清单，再决定是否确认。盲选时不展示两版空间，避免通过规模猜测模型或策略。
+在主对话的比较结果或历史记录中，完成选择后点“查看副本空间”。先核对清单，再决定是否确认。盲选时不展示各版占用，避免通过规模猜测模型或策略。
 
 ## 副本放在哪里
 
-默认根目录是 `~/.dsh/agent-compare`，Windows 上是 `C:\Users\<用户>\.dsh\agent-compare`。这次比较的副本在 `w\<runId>\A` 和 `w\<runId>\B`；记录、封存补丁、截图、验收事实、私有运行环境和锁也在同一个根下。
+默认根目录是 `~/.dsh/agent-compare`，Windows 上是 `C:\Users\<用户>\.dsh\agent-compare`。每个版本有自己的目录，例如 `w\<runId>\A`。两到六版分别用 A 到 F 标记。记录、封存补丁、截图、验收事实、私有运行环境和锁也在同一个根下。
 
 要换到其他盘，按下面的优先级选一种：
 
@@ -18,7 +18,10 @@
    ```
 
 2. 设置环境变量 `AGENT_COMPARE_HOME`。
-3. 都不设时用上面的默认值。
+3. 前两项都没有设置时，在 **A|B → 更多设置 → 副本目录设置** 中输入绝对路径，点「保存目录」。
+4. 未指定位置或点「恢复默认目录」时，使用默认根目录。
+
+首次选择位置前，先创建一个独立、可读写的本地空目录。请避开项目目录及其上下级、磁盘根目录、用户主目录本身、默认存储目录及其上下级，以及链接和网络路径。曾经保存过的位置可以重新选用，前提是它仍是原来的目录。若启动时找不到所选目录，或目录已被替换，插件会回到默认目录并提示核对路径。
 
 更改后请完全退出并重启 DSH。已有记录和副本留在原目录，需要访问时请切回原设置并重启。Windows 建议使用较短的路径，例如 `F:\ac`。
 
@@ -53,7 +56,7 @@ After revealing a comparison, use **View copy space**, inspect the directories a
 
 ### Where the copies live
 
-The default root is `~/.dsh/agent-compare` (`C:\Users\<user>\.dsh\agent-compare` on Windows). A comparison keeps its copies in `w\<runId>\A` and `w\<runId>\B`; records, sealed patches, screenshots, acceptance facts, the private runtime and locks live under the same root.
+The default root is `~/.dsh/agent-compare` (`C:\Users\<user>\.dsh\agent-compare` on Windows). Each of the two to six versions has a folder labeled A through F, such as `w\<runId>\A`. Records, sealed patches, screenshots, acceptance facts, the private runtime and locks live under the same root.
 
 To move the root to another drive, use one of these, in order of precedence:
 
@@ -67,7 +70,10 @@ To move the root to another drive, use one of these, in order of precedence:
    ```
 
 2. Set the `AGENT_COMPARE_HOME` environment variable.
-3. Neither: the default above applies.
+3. If both are unset, open **A|B → More settings → Copy location**, enter an absolute path and save it.
+4. With no selection or after **Use default location**, the default root applies.
+
+For a new location, first create an empty local folder with read and write access. Avoid the project and default store, including their ancestors and descendants. Exclude the home directory itself, drive roots, links and network paths. You can select a previously saved folder again if its identity still matches. If the selected folder is missing or has been replaced at startup, the plugin falls back to the default and asks you to check the path.
 
 Fully restart DSH after changing the root. Existing copies and records stay in their original location. To access them, restore the original setting and restart DSH. On Windows, prefer a short path such as `F:\ac`.
 
@@ -80,3 +86,9 @@ Dependency and cache directories (`node_modules`, `.vite`, `.yarn/cache`, `.yarn
 Records, sealed patches, screenshots, source repositories, candidate sessions, Git refs and adoption undo originals remain. Releasing copies neither abandons the selected result nor discards undo evidence. These retained resources are excluded from the reclaimable-byte estimate. There is no automatic expiry or total-storage guarantee.
 
 Active work, unresolved recovery, unconfirmed process exits, unknown ownership, unsealed source edits and changed/incomplete plans block release. Execution rechecks the inspected plan under ownership and repository locks. Cross-conversation release requires an additional confirmation. A partial failure retains recovery evidence and must not be reported as complete.
+
+## 切换前检查 / Before switching folders
+
+先停止比较和预览，完成未决的采用或恢复操作。保存后若又开始了任务，启动时会再次检查旧目录，先在原处处理未完成的操作。切换不会移动记录。需要撤销旧版本的改动时，请先切回当时的目录并重启。
+
+Stop runs and previews and resolve unfinished changes or recovery first. Startup checks the previous folder again for work begun after saving. The switch never moves records. To undo a change from another folder, return to that folder and restart first.
