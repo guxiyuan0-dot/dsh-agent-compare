@@ -1035,12 +1035,15 @@ function Banners({ run, recordOnly = false }: { run: Run; recordOnly?: boolean }
   const pick = run.choice?.pick
   const fav = run.checksFavoured
   const revealed = REVEALED.has(run.state) || run.choice !== undefined
-  const pickedTitle = run.candidates.find((c) => c.label === pick)?.strategy?.title
+  const pickedStyle = run.candidates.find((c) => c.label === pick)?.strategy
+  const pickedTitle = pickedStyle && revealedStyleName(pickedStyle)
+  const wide = ['zh-CN', 'ja'].includes(currentLocale())
+  const suffix = !pickedTitle ? '' : wide ? `（${pickedTitle}）` : ` (${pickedTitle})`
   const a = run.adoption
   const bad = a && ['blocked', 'rolled-back', 'needs-recovery'].includes(a.state)
   const comparison = revealed && pick !== undefined ? <>
-    <div className="ac-decision-result">{run.blind === false ? t("公开对比，") : ''}{t("{0} 版，", { 0: run.candidates.length })}{run.mode === 'same-model' ? t("同一模型、不同风格。") : t("不同模型、同一风格。")}{t("你选了 ")}<strong>{pick === 'none' ? t("都不满意") : `${pick}${pickedTitle ? `（${pickedTitle}）` : ''}`}</strong>{run.choice?.initialPick !== undefined && <>{t("（揭晓后改选；盲选时选了 {0}）", { 0: run.choice.initialPick === 'none' ? t("都不满意") : run.choice.initialPick })}</>}{fav !== undefined && <>{t("；程序验收倾向 ")}<strong>{fav === 'tie' ? t("持平") : fav === 'none' ? t("无") : fav}</strong></>}
-      {pick !== 'none' && fav !== undefined && fav !== 'tie' && fav !== 'none' && fav !== pick ? t("。你的选择和验收结论不同。") : '。'}</div>
+    <div className="ac-decision-result">{run.blind === false ? t("公开对比，") : ''}{t("{0} 版，", { 0: run.candidates.length })}{run.mode === 'same-model' ? t("同一模型、不同风格。") : t("不同模型、同一风格。")}{t("你选了 ")}<strong>{pick === 'none' ? t("都不满意") : `${pick}${suffix}`}</strong>{run.choice?.initialPick !== undefined && <>{t("（揭晓后改选；盲选时选了 {0}）", { 0: run.choice.initialPick === 'none' ? t("都不满意") : run.choice.initialPick })}</>}{fav !== undefined && <>{t("；程序验收倾向 ")}<strong>{fav === 'tie' ? t("持平") : fav === 'none' ? t("无") : fav}</strong></>}
+      {pick !== 'none' && fav !== undefined && fav !== 'tie' && fav !== 'none' && fav !== pick ? t("。你的选择和验收结论不同。") : wide ? '。' : '.'}</div>
     <div className="disclaimer">{t("单次任务的结果不代表模型或策略的整体优劣。")}</div>
   </> : null
   if (recordOnly) return comparison ? <details className="ac-banner"><summary>{t("已选 ")}{pick === 'none' ? t("都不满意") : pick}{t(" · 查看比较与选择记录")}</summary>{comparison}</details> : null

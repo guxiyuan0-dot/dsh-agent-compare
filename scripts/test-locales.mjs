@@ -320,6 +320,22 @@ try {
     check(clipped.length === 0, locale + ' controls must stay within the settings strip: ' + JSON.stringify(clipped))
     await page.screenshot({ path: path.join(output, 'composer-' + locale + '-390.png') })
   }
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await page.locator('.ac-header-tools .ac-language select').selectOption('en')
+  await open('recovery')
+  for (const [locale, style] of [['ru', 'Сдержанный'], ['ar', 'متحفّظ'], ['en', 'Conservative']]) {
+    await page.locator('dialog[open] .ac-language select').selectOption(locale)
+    const record = page.locator('details.ac-banner').filter({ has: page.locator('.ac-decision-result') }).first()
+    await record.waitFor()
+    if (!await record.evaluate(element => element.open)) await record.locator('summary').first().click()
+    const result = record.locator('.ac-decision-result')
+    await result.filter({ hasText: style }).waitFor()
+    const summary = await result.innerText()
+    check(summary.includes('A (' + style + ')') && !/[（）。，]/.test(summary), locale + ' must localize the selected style and punctuation: ' + summary)
+    const recovery = await page.locator('.ac-bar-text').first().innerText()
+    check(!/\.\p{Letter}/u.test(recovery), locale + ' recovery sentences must be separated')
+    await page.screenshot({ path: path.join(output, 'recovery-' + locale + '.png') })
+  }
   check(errors.length === 0, `unexpected browser errors: ${errors.join('; ')}`)
   console.log(JSON.stringify({ localeAssertions: assertions, screenshots: output, browser: browser.version(), engine, channel, locale: 'en-GB', languages: ['zh-CN', 'en', ...localized.map(row => row[0])] }))
 } catch (error) {
