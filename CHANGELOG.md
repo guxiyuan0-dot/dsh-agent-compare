@@ -2,6 +2,7 @@
 
 ## 4.0.0 (source candidate)
 
+- Add DSH 0.3.0-rc.2 alongside 0.3.0-rc.1 and the existing 0.2 range. Later 0.3 builds still need separate verification.
 - Compare two to six versions. Start with two styles on the current model, then expand the settings to change models, styles, shared context or limits.
 - Switch between live pages and written replies. Scroll long answers independently in the desktop two-column view while keeping natural page scrolling on narrow screens.
 - Choose from eleven interface languages, including Russian and a right-to-left Arabic interface. Missing translations fall back to English and provider diagnostics retain their original text. The task language guides answers and summaries unless you request another language.
