@@ -138,6 +138,17 @@ export const STUDIO = `
  .ac-root .ac-card .ac-pill{font-size:13px}
 }
 @media(forced-colors:active){.ac-root .ac-card,.ac-root .ac-logo,.ac-root .ac-pill{border:1px solid CanvasText}}
+@media(max-width:600px){
+ .ac-root .ac-salvage{align-items:stretch;flex-direction:column;gap:8px;text-align:start}
+ .ac-root .ac-salvage span{flex:auto}
+ .ac-root .ac-salvage .ac-btn{white-space:normal;height:auto;min-height:36px}
+ .ac-root .ac-hrow:not(.legacy){display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 10px;text-align:start}
+ .ac-root .ac-hrow:not(.legacy) .ac-history-dots{grid-area:1/1;align-self:start}
+ .ac-root .ac-hrow:not(.legacy)>.ac-hrow-copy{grid-area:1/2;width:100%;min-width:0}
+ .ac-root .ac-hrow:not(.legacy)>.ac-pill{grid-area:2/1}
+ .ac-root .ac-hrow:not(.legacy)>.ac-meta{grid-area:2/2;justify-self:end;white-space:normal;text-align:end}
+}
+.ac-root[dir=rtl] .ac-steps-toggle:not(.open) .ac-steps-chevron{transform:scaleX(-1)}
 .ac-root[dir=rtl]{text-align:start;letter-spacing:normal}
 .ac-root[dir=rtl] :is(.ac-md, .ac-fail, .ac-note, .ac-steps, .ac-history, .ac-bar-text){text-align:start}
 .ac-root[dir=rtl] :is(code,pre,kbd,.ac-label,.ac-project-path,.ac-location input,input[type=number],.ac-elapsed,.ac-steps-count time){direction:ltr;unicode-bidi:isolate}
