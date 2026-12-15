@@ -37,6 +37,8 @@ export const STUDIO = `
 }
 .ac-root .ac-label{font-weight:760}
 .ac-root .ac-grid>.ac-card{scroll-margin-block-start:110px}
+.ac-root .ac-shotwrap:has(>.ac-empty){min-height:min-content;flex-shrink:0}
+.ac-root .ac-shotwrap>.ac-empty{min-height:124px;height:auto}
 .ac-root .ac-guide summary,.ac-root .ac-guide-styles>summary{box-sizing:border-box;min-height:30px;padding-block:6px;cursor:pointer}
 .ac-root .ac-steps-bar,.ac-root .ac-steps-toggle{min-width:0;max-width:100%;box-sizing:border-box}
 .ac-root .ac-steps-count{min-width:0}

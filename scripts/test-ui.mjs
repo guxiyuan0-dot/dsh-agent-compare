@@ -1163,7 +1163,12 @@ try {
   check(await page.getByRole('button', { name: '重新打开预览', exact: true }).isVisible(), 'the available restore action must remain usable for the stopped peer')
   await open('retained', '&error=shot-once')
   await page.getByRole('alert').filter({ hasText: '截图请求暂不可用' }).waitFor()
-  await page.getByRole('button', { name: '重试读取截图', exact: true }).click()
+  const retryShot = page.getByRole('button', { name: '重试读取截图', exact: true })
+  check(await retryShot.evaluate(button => {
+    const control = button.getBoundingClientRect()
+    return control.bottom <= button.closest('.ac-shotwrap').getBoundingClientRect().bottom + 1
+  }), 'the retry button must fit above the code review controls')
+  await retryShot.click()
   await expectImage(page.getByRole('img', { name: '候选 A 桌面验收截图', exact: true }), 1280)
   check(await page.getByRole('button', { name: '重试读取截图', exact: true }).count() === 0, 'a successful screenshot retry must clear its error')
   await open('retained', '&error=shot-slow')

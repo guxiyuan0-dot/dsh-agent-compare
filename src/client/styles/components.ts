@@ -382,7 +382,8 @@ export const LAYOUT = `
 /* Size direct actions by their labels so a contrasting button can wrap before it clips. */
 .ac-root .ac-bar>.ac-btn{flex-basis:auto}
 .ac-root[lang=en] .ac-bar .ac-btn{flex:1 1 88px;min-width:88px}
-.ac-root[lang=en] .ac-bar .ac-btn.primary{flex-grow:1.35;flex-basis:112px;min-width:112px}
+.ac-root[lang=en] .ac-bar .ac-btn.primary{flex-grow:1.35;flex-basis:104px;min-width:104px}
+.ac-root[lang=en] .ac-bar .ac-btn.ac-pick-none{flex-basis:104px;min-width:104px}
 }
 
 .ac-composer-settings .ac-more-settings,.ac-compare-tools .ac-align-pages{display:none}
