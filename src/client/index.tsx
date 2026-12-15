@@ -1,3 +1,4 @@
+import { LocationControl } from './location.js'
 /**
  * Comparison controls and two live candidates belong in the conversation.
  * The header opens history and guidance. Labels stay A/B until a choice.
@@ -22,6 +23,7 @@ import { clientCapabilities } from './capabilities.js'
 import { WindowsProcessControl, WindowsProcessEvidence } from './windows-compat.js'
 import { ConversationContextControl, selectedDigests, type ContextMode, type SelectedMessage } from './conversation-context.js'
 import { CopyButton, FilesView, ProjectDirectory, ProjectNotes, ResultView } from './results.js'
+import { TokenBudget, TokenNotice, UsageEstimate } from './token-budget.js'
 import { BlindControl, MAX_VERSIONS, MIN_VERSIONS, revealedStyleName, Segmented, StyleSwatch, StyleCombos, StyleHabit, StylePicker, StyleSlots, stylesFor, VersionsControl, type StyleChoice } from './style-picker.js'
 import { LABELS, MAX_PICK_NOTE, PICK_REASONS, type Label, type PickReason, type StyleStat } from './model.js'
 import { Ambient, attachFx, burst, RunRing } from './fx.js'
@@ -117,7 +119,7 @@ function returnToComposer(sessionId: string): void {
   if (openSession) { focusComposerOnClose = sessionId; setOpen(undefined) }
   else inputShell(sessionId)?.focus?.()
 }
-interface AbPreferences { enabled: boolean; mode: 'same-model' | 'cross-model'; generationMinutes: number; models: Route[]; versions?: number; styles?: StyleChoice[]; crossStyle?: StyleChoice; blind?: boolean; exampleKind?: 'quick' | 'full'; windowsProcessCompat?: 'auto' | 'off'; contextMode?: ContextMode; contextTurns?: number }
+interface AbPreferences { enabled: boolean; mode: 'same-model' | 'cross-model'; generationMinutes: number; tokenBudget?: number; models: Route[]; versions?: number; styles?: StyleChoice[]; crossStyle?: StyleChoice; blind?: boolean; exampleKind?: 'quick' | 'full'; windowsProcessCompat?: 'auto' | 'off'; contextMode?: ContextMode; contextTurns?: number }
 const versionsOf = (p: AbPreferences): number => Math.min(MAX_VERSIONS, Math.max(MIN_VERSIONS, p.versions ?? MIN_VERSIONS))
 /** Saved settings with a new number of versions: styles and model slots follow. */
 function withVersions(p: AbPreferences, versions: number): AbPreferences {
@@ -141,6 +143,7 @@ function savedPreferences(value: unknown): AbPreferences {
   if (!preferences || typeof preferences.enabled !== 'boolean' ||
     (preferences.mode !== 'same-model' && preferences.mode !== 'cross-model') ||
     !Number.isFinite(preferences.generationMinutes) || preferences.generationMinutes < 5 || preferences.generationMinutes > 120 ||
+    (preferences.tokenBudget !== undefined && (!Number.isSafeInteger(preferences.tokenBudget) || preferences.tokenBudget < 1 || preferences.tokenBudget > Math.floor(Number.MAX_SAFE_INTEGER / MAX_VERSIONS))) ||
     !Array.isArray(preferences.models) || preferences.models.length < MIN_VERSIONS ||
     preferences.models.length > MAX_VERSIONS || preferences.models.some(route => !route || typeof route !== 'object' || Array.isArray(route)) ||
     (preferences.versions !== undefined && (!Number.isSafeInteger(preferences.versions) || preferences.versions < MIN_VERSIONS || preferences.versions > MAX_VERSIONS)) ||
@@ -207,6 +210,7 @@ async function startComparison(sessionId: string, task: string, example = false)
   if (!support.canExecute || (!example && !support.ok)) return { kind: 'error', text: clientSupportMessage(sessionId) ?? t("会话命令执行接口不可用，请检查 DSH 版本。") }
   const setup = setupResponse(await call('setup', { sessionId }))
   if (setup.capabilities?.ok === false) return { kind: 'error', text: t("当前 DSH ") + (setup.dshVersion ?? t("（版本未知）")) + t(" 缺少比较所需接口：") + setup.capabilities.missing.join('、') + t("。请升级或回退至已验证的版本；草稿保留。") }
+  if (preferences.tokenBudget !== undefined && setup.tokenBudgetSupported !== true) return { kind: 'error', text: t('当前宿主不支持用量控制，请关闭每版 token 阈值后重试。') }
   if (!example && setup.project?.runtimeInstall) return { kind: 'error', text: t("还差一步：请先在设置区点「一键安装运行环境」。草稿会保留。") }
   if (!example && setup.project?.supported === false) return { kind: 'error', text: t("当前项目不受支持：") + (setup.project.reason ?? t("这个项目暂时无法比较。")) + t(" 草稿保留，也可以试跑内置示例。") }
   const remote = clientCtx?.remote?.commands
@@ -283,7 +287,7 @@ function useTick(on: boolean): void {
   const [, set] = useState(0)
   useEffect(() => {
     if (!on) return
-    const t = setInterval(() => set((n) => n + 1), 1000)
+    const t = setInterval(() => { if (!document.hidden) set(n => n + 1) }, 1000)
     return () => clearInterval(t)
   }, [on])
 }
@@ -349,7 +353,7 @@ function LivePreview({ run, c, revealed, device, compact, dense = false }: { run
     if (url.protocol === 'http:' || url.protocol === 'https:') address = url.host
   } catch { /* The preview may not have an address yet. */ }
   const [width, setWidth] = useState(0)
-  // Three or four versions side by side get shorter adaptive pages, so every one stays in view.
+  // Three or more versions side by side get shorter adaptive pages, so every one stays in view.
   const size = device === 'adaptive' ? { width: Math.max(240, width - 24), height: compact ? (dense ? 300 : 320) : (dense ? 300 : 480) } : device === 'phone' ? { width: 390, height: 844 } : { width: 1280, height: 800 }
   useLayoutEffect(() => {
     const el = holder.current
@@ -427,7 +431,7 @@ function CandidateCard({ run, c, revealed, picked, busy, act, device, compact, h
     return undefined
   }, [picked, revealed, run.blind])
   return (
-    <section ref={card} className={`ac-card${picked ? ' picked' : revealed && run.choice?.pick && run.choice.pick !== 'none' ? ' ac-alternative' : ''}`} data-label={c.label} aria-label={t("候选 {0}", { 0: c.label })} hidden={hidden}>
+    <section ref={card} tabIndex={-1} className={`ac-card${picked ? ' picked' : revealed && run.choice?.pick && run.choice.pick !== 'none' ? ' ac-alternative' : ''}`} data-label={c.label} aria-label={t("候选 {0}", { 0: c.label })} hidden={hidden}>
       <div className="ac-card-head">
         <div className="ac-row">
           <span className="ac-label">{c.label}
@@ -445,6 +449,7 @@ function CandidateCard({ run, c, revealed, picked, busy, act, device, compact, h
           {live && <a className="ac-icon-btn ac-preview-open" href={c.previewUrl} target="_blank" rel="noreferrer" title={t("在浏览器标签页中打开 {0}；Cookie 与存储上下文可能和嵌入预览不同", { 0: c.previewUrl })} aria-label={t("在浏览器中打开 {0}", { 0: c.label })}><IconExternal /></a>}
           {revealed && c.strategy && <span className="ac-strategy" data-unmask={unmask}>{revealedStyleName(c.strategy)}{model ? ` · ${model}` : ''}</span>}
         </div>
+        <TokenNotice candidate={c} />
         {busyStage(c.stage) && <Track c={c} />}
         {!!c.checks?.length && <details className="ac-check-summary"><summary>{t("检查 {0}/{1} 通过", {0:c.checks.filter(k => k.outcome==='passed').length,1:c.checks.length})}</summary><Checks checks={c.checks}/></details>}
         {c.stage === 'generating' && !stepsOpen && <LiveSteps trace={trace} onOpen={() => setStepsOpen(true)} />}
@@ -465,12 +470,18 @@ function CandidateCard({ run, c, revealed, picked, busy, act, device, compact, h
         <div className={`ac-fail${c.stage === 'interrupted' ? ' interrupted' : ''}`}>
           {c.install?.failure && <FailureMark kind={c.install.failure.kind}/>}
           <b>{t(c.install?.failure?.summary) ?? (c.error ? (stage => c.stage === 'interrupted' ? `${stage}${t("时中断")}` : c.stage === 'cancelled' ? t("{0}已停止", { 0: stage }) : t("{0}失败", { 0: stage }))(t(ERROR_STAGE[c.error.stage]) ?? t(STAGE_TEXT[c.error.stage]) ?? c.error.stage) : t("验收已停止"))}</b>
-          {c.install?.failure ? <p><Diagnostic text={c.install.failure.hint} />{c.install.failure.code ? `（${c.install.failure.code}）` : ''}</p> : <Diagnostic text={c.error?.message} />}
+          {c.install?.failure ? <p><Diagnostic text={c.install.failure.hint} />{c.install.failure.code ? `（${c.install.failure.code}）` : ''}</p> : <Diagnostic text={revealed ? c.error?.message.split('\n')[0] : c.error?.message} />}
+          {c.failureRetention === 'stop-unconfirmed' ? <p className="ac-retention">{t("有任务进程尚未确认退出，请先处理进程状态。")}</p>
+            : (c.stage === 'failed' || c.stage === 'interrupted') && !c.canRetryVerification && !c.salvageable
+              && c.error?.stage !== 'preparing' && c.failureRetention !== 'unchanged' && <p className="ac-retention">
+                {run.copiesReleasedAt ? t("副本已释放，无法重新打开。") : c.failureRetention === 'sealed' ? t("已封存文件改动。清理前请先核对副本。") : t("尚未确认是否保留了文件。清理前请先检查副本。")}
+              </p>}
+          {revealed && c.error?.message && c.error.message !== c.install?.failure?.summary && <details className="ac-details ac-original"><summary>{t("原始错误")}</summary><pre className="ac-error-detail" tabIndex={0}>{c.error.message}</pre></details>}
           {c.canRetryVerification && <div className="ac-salvage"><span>{c.commandMissing ? t("缺少运行环境时，先在设置区一键安装，再重新验收；不重新生成。") : t("保留已封存代码与共同验收，不重新生成。")}</span><button className="ac-btn primary sm" disabled={busy} onClick={() => act('retryVerification', { label: c.label })}>{t("重新验收 ")}{c.label}</button></div>}
           {revealed && c.install?.failure?.diagnostic && <details className="ac-details"><summary>{t("查看安装日志")}</summary><pre className="ac-install-log" tabIndex={0}>{c.install.failure.diagnostic}</pre></details>}
           {c.salvageable && (
             <div className="ac-salvage">
-              <span>{t("副本里还保留着它已经写的改动，可以照样封存并跑完整验收，由验收结果决定能否采用。")}</span>
+              <span>{t("副本仍在。可以检查是否有改动，再对改动进行完整验收。")}</span>
               <button className="ac-btn primary sm" disabled={busy} onClick={() => act('salvage', { label: c.label })}>{t("验收已写的改动")}</button>
             </div>
           )}
@@ -551,8 +562,9 @@ function ComposerSettings({ sessionId, session, onExpand }: { sessionId: string;
       call('setup', { sessionId }).then(setupResponse).then(value => { if (active && version >= applied) { applied = version; setSetup(value); setSetupError(undefined) } }, (error: Error) => { if (active && version >= applied) { applied = version; setSetup(undefined); setSetupError(error.message) } })
     }
     refresh()
+    document.addEventListener('visibilitychange', refresh)
     const timer = mode.collapsed ? undefined : setInterval(refresh, 10000)
-    return () => { active = false; clearInterval(timer) }
+    return () => { active = false; clearInterval(timer); document.removeEventListener('visibilitychange', refresh) }
   }, [enabled, mode.collapsed, session, sessionId, setupRetry])
   useEffect(() => {
     if (!enabled || p.mode !== 'cross-model') return
@@ -596,7 +608,8 @@ function ComposerSettings({ sessionId, session, onExpand }: { sessionId: string;
   }
   if (!enabled && !mode.error && !mode.saveError) return null
   return <section lang={currentLocale()} className="ac-root ac-composer-settings" aria-label={t("A|B 比较设置")}><Styles />
-    <div className="ac-settings-head"><span className="ac-logo">A|B</span><div><b>{t("对比模式")}</b><span>{mode.collapsed ? t("{0} · {1} 版 · {2} · 每版 {3} 分钟", { 0: p.mode === 'same-model' ? t("同一模型 · 不同风格") : t("不同模型 · 同一风格"), 1: versions, 2: blind ? t("盲选") : t("公开对比"), 3: p.generationMinutes }) : t("在下方写需求，发送后在这条对话里同时运行各版。")}</span></div><button className="ac-text-btn" onClick={toggleSettings} aria-expanded={!mode.collapsed}>{mode.collapsed ? t("展开设置") : t("收起")}</button><button className="ac-icon-btn" onClick={close} disabled={busy} aria-label={t("退出 A|B 模式")}><IconClose /></button></div>
+    <div className="ac-settings-head"><span className="ac-logo">A|B</span><div><b>{p.mode === "same-model" && versions === 2 && blind && p.generationMinutes === 30 && !p.tokenBudget && !p.styles?.some(choice=>choice.note) && styles[0]?.id === "conservative" && styles[1]?.id === "bold" && (p.contextMode ?? "recent") === "recent" && (p.contextTurns ?? 3) === 3 ? t("推荐设置") : t("自定义设置")}</b><span>{t("{0} · {1} 版 · {2} · 每版 {3} 分钟", { 0: p.mode === 'same-model' ? t("同一模型 · 不同风格") : t("不同模型 · 同一风格"), 1: versions, 2: blind ? t("盲选") : t("公开对比"), 3: p.generationMinutes })}</span></div><button className="ac-text-btn" onClick={toggleSettings} aria-expanded={!mode.collapsed}>{mode.collapsed ? t("展开设置") : t("收起")}</button><button className="ac-icon-btn" onClick={close} disabled={busy} aria-label={t("退出 A|B 模式")}><IconClose /></button></div>
+    <UsageEstimate draft={state?.draft ?? ''} versions={versions} limit={p.tokenBudget} />
     {setup?.capabilities?.ok === false && <div className="ac-feedback" role="alert">{t("当前 DSH ")}{setup.dshVersion ?? t("（版本未知）")}{t(" 缺少比较所需接口：")}{setup.capabilities.missing.join('、')}{t("。请升级或回退至已验证版本；比较记录和草稿保留。")}</div>}
     {setup?.capabilities?.warnings.includes('sessionController.resolveAgent') && <div className="ac-feedback" role="status">{t("当前 DSH 缺少会话恢复接口：sessionController.resolveAgent。已打开的对话仍可使用；历史对话请先在 DSH 中重新打开。")}</div>}
     {/* One text run: inline pieces must not become separate flex columns. */}
@@ -604,7 +617,7 @@ function ComposerSettings({ sessionId, session, onExpand }: { sessionId: string;
     {setup?.project?.supported && setup.project.warning && <div className="ac-feedback" role="status"><Diagnostic text={setup.project.warning} /></div>}
     {(setup?.project?.supported || setup?.project?.runtimeInstall) && !mode.collapsed && <ProjectNotes project={setup.project} sessionId={sessionId} call={call} disabled={busy} onChanged={() => setSetupRetry(value => value + 1)} />}
     {!mode.collapsed && <>
-    <div className="ac-settings-row">
+    <div className="ac-settings-row ac-essentials">
       <Segmented label={t("比较方式")} value={p.mode} onChange={value => saveMode(sessionId, { ...p, mode: value })} options={[{ value: 'same-model', text: t("同一模型 · 不同风格") }, { value: 'cross-model', text: t("不同模型 · 同一风格") }]} />
       <VersionsControl value={versions} disabled={busy || !mode.loaded} onChange={n => saveMode(sessionId, withVersions(p, n))} />
       <BlindControl blind={blind} disabled={busy || !mode.loaded} onChange={value => saveMode(sessionId, { ...p, blind: value })} />
@@ -620,10 +633,11 @@ function ComposerSettings({ sessionId, session, onExpand }: { sessionId: string;
     <ConversationContextControl key={sessionId} sessionId={sessionId} mode={p.contextMode ?? 'recent'} turns={p.contextTurns ?? 3} selected={mode.contextSelection} disabled={busy || !mode.loaded} call={call}
       onMode={contextMode => saveMode(sessionId, { ...p, contextMode })} onTurns={contextTurns => saveMode(sessionId, { ...p, contextTurns })}
       onSelected={entries => { mode.contextSelection = entries; publishMode(mode) }} />
-    <button type="button" className="ac-text-btn ac-more-settings" title={t("风格、时长和内置示例")} aria-controls={advancedId} aria-expanded={advanced} onClick={() => setAdvanced(value => !value)}>{advanced ? t("收起更多设置") : t("更多设置")}<span aria-hidden="true">{advanced ? '▴' : '▾'}</span></button>
+    <button type="button" data-fold="all" className="ac-text-btn ac-more-settings" title={t("风格、时长和内置示例")} aria-controls={advancedId} aria-expanded={advanced} onClick={() => setAdvanced(value => !value)}>{advanced ? t("收起更多设置") : t("更多设置")}<span aria-hidden="true">{advanced ? '▴' : '▾'}</span></button>
     <div id={advancedId} className="ac-advanced-settings" data-open={advanced} data-project-blocked={setup?.project?.supported === false}>
       <div className="ac-settings-row">
         <GenerationBudget minutes={p.generationMinutes} onChange={generationMinutes => saveMode(sessionId, { ...p, generationMinutes })}/>
+        <TokenBudget limit={p.tokenBudget} supported={setup?.tokenBudgetSupported === true} disabled={busy || !mode.loaded} onChange={tokenBudget => saveMode(sessionId, { ...p, tokenBudget })}/>
       </div>
       {p.mode === 'cross-model' ? (
         <StylePicker index={0} shared open={!blind} choice={p.crossStyle ?? { id: 'balanced' }} disabled={busy || !mode.loaded} onChange={crossStyle => saveMode(sessionId, { ...p, crossStyle })} />
@@ -636,6 +650,7 @@ function ComposerSettings({ sessionId, session, onExpand }: { sessionId: string;
         <button className="ac-btn sm" disabled={busy || !mode.loaded || setup?.capabilities?.ok === false || !clientSupport(sessionId).canExecute || (p.mode === 'cross-model' ? !validPair : !setup?.current.model)} onClick={() => { void example() }}>{busy ? t("正在创建示例…") : t("试跑内置示例")}</button>
       </div>
       {setup?.projectProcess?.platform === 'win32' && setup.projectProcess.windowsCompatControl && <WindowsProcessControl mode={p.windowsProcessCompat} disabled={busy || !mode.loaded} onChange={windowsProcessCompat => saveMode(sessionId, { ...p, windowsProcessCompat })} />}
+      <LocationControl key={sessionId} sessionId={sessionId} call={call}/>
       <div className="ac-settings-foot"><span>{t("到时验收已写的改动 · 各版分别消耗用量 · 示例也使用真实模型，生成耗时随模型与环境变化 · ")}{mode.saving ? t("正在保存设置…") : mode.saveError ? t("等待重试保存") : mode.loaded ? t("设置已保存在此对话") : null}</span>{(p.exampleKind ?? 'quick') === 'quick' && <ExampleTimingEvidence />}</div>
     </div>
     </>}
@@ -684,8 +699,9 @@ function ComposerDockState({ sessionId, session }: { sessionId: string; session?
     }
     refresh()
     // While a comparison runs, look more often so its end shows promptly.
+    document.addEventListener('visibilitychange', refresh)
     const timer = setInterval(refresh, running ? 2000 : 5000)
-    return () => { active = false; clearInterval(timer) }
+    return () => { active = false; clearInterval(timer); document.removeEventListener('visibilitychange', refresh) }
   }, [blank, sessionId, mode.runId, mode.refreshVersion, running])
   useEffect(() => {
     // An open comparison needs the space above the composer; fold the settings once per comparison.
@@ -774,7 +790,7 @@ function ActionBar({ run, sessionId, busy, pending, act, onDone, onContinue, exc
         const salvageable = run.candidates.some((c) => c.salvageable || c.canRetryVerification)
         return (
           <div className="ac-bar">
-            <span className="ac-bar-text"><strong>{t("没有可体验的结果。")}</strong>{salvageable ? t("改动仍保留。可以在卡片里查看原因并验收，或结束这次比较。") : t("可以结束这次比较，调整描述或时间上限后再来。")}</span>
+            <span className="ac-bar-text"><strong>{t("没有可体验的结果。")}</strong>{salvageable ? t("可以在卡片里查看原因并检查副本，或结束这次比较。") : t("可以结束这次比较，调整描述或时间上限后再来。")}</span>
             <button className="ac-btn" disabled={busy} onClick={() => act('choose', { pick: 'none' })}>{t("都不采用并揭晓")}</button>
             <RerunControl run={run} sessionId={sessionId} busy={busy} act={act} />
           </div>
@@ -860,7 +876,7 @@ function ActionBar({ run, sessionId, busy, pending, act, onDone, onContinue, exc
     default:
       return (
         <div className="ac-bar">
-          <span className="ac-bar-text">{run.state === 'interrupted' ? (run.candidates.some(c => c.salvageable) ? t("这次比较在宿主停止时中断，可验收副本里已经写出的改动。") : t("这次比较在宿主停止时中断，各版还没有写出改动；可以用同一需求再比较一次。")) : t("这次比较已结束。")}</span>
+          <span className="ac-bar-text">{run.state === 'interrupted' ? t("宿主停止时比较中断。请先查看各版状态，再决定是否重试。") : t("这次比较已结束。")}</span>
           {run.state === 'interrupted' && <button className="ac-btn" disabled={busy} onClick={() => act('choose', { pick: 'none' })}>{t("不采用本次结果，查看保留内容")}</button>}
           {(run.state === 'abandoned' || run.state === 'interrupted') && <RerunControl run={run} sessionId={sessionId} busy={busy} act={act} />}
         </div>
@@ -1080,6 +1096,14 @@ function RunView({ runId, sessionId, initial, compact, onDone, onExpand, onColla
   // Narrowing down is a view of this card only; the record keeps every candidate.
   const [excluded, setExcluded] = useState<ReadonlySet<Label>>(new Set())
   const grid = useRef<HTMLDivElement>(null)
+  const shortcutTarget = useRef<Label | undefined>(undefined)
+  useLayoutEffect(() => {
+    // Hiding the previous card drops focus to the document. Keep subsequent
+    // digits (including 0 to return) available within this comparison only.
+    const label = shortcutTarget.current
+    shortcutTarget.current = undefined
+    if (label && layout === label) grid.current?.querySelector<HTMLElement>(':scope > .ac-card[data-label="' + label + '"]:not([hidden])')?.focus()
+  }, [layout])
   const beforeLayout = useRef(new Map<string,DOMRect>())
   function measureCards(): void {
     beforeLayout.current.clear()
@@ -1100,6 +1124,8 @@ function RunView({ runId, sessionId, initial, compact, onDone, onExpand, onColla
     beforeLayout.current.clear()
   }, [excluded])
   useEffect(() => { setExcluded(new Set()); setLayout('side'); setAlignPages(false) }, [runId])
+  const [contentMode, setContentMode] = useState<'both' | 'pages' | 'replies'>('both')
+  useEffect(() => { setContentMode('both') }, [runId])
   const [preflight, setPreflight] = useState<{ ok: boolean; reasons: string[]; overlapping?: string[]; rehearsal?: boolean; protectedWorktreeApply?: boolean }>()
   const publish = useCallback((next: Run, expectedId: string): void => {
     if (!mounted.current || activeId.current !== expectedId || next.runId !== expectedId) return
@@ -1141,8 +1167,10 @@ function RunView({ runId, sessionId, initial, compact, onDone, onExpand, onColla
   const live = run !== undefined && (busy || run.control?.retryable === true || LIVE_POLL.has(run.state) || run.candidates.some((c) => busyStage(c.stage)))
   useEffect(() => {
     // Live runs refresh quickly; settled ones slowly, so a card in the chat follows actions taken elsewhere.
-    const t = setInterval(() => { void refresh() }, live ? 1500 : 6000)
-    return () => clearInterval(t)
+    const visible = (): void => { if (!document.hidden) void refresh() }
+    const timer = setInterval(visible, live ? 1500 : 6000)
+    document.addEventListener('visibilitychange', visible)
+    return () => { clearInterval(timer); document.removeEventListener('visibilitychange', visible) }
   }, [live, refresh])
   useTick(run?.state === 'running')
   const failure = (error: Error, method: string, extra: Record<string, unknown>): void => {
@@ -1265,20 +1293,26 @@ function RunView({ runId, sessionId, initial, compact, onDone, onExpand, onColla
   const judging = run.state === 'judging'
   const shown = run.candidates.filter(c => !excluded.has(c.label))
   const visibleCards = judging ? shown : run.candidates
-  const canAlignPages = layout === 'side' && visibleCards.length >= 2 && visibleCards.every(c => c.previewUrl && !['failed', 'cancelled', 'interrupted'].includes(c.stage))
-  // Narrowing down is offered while choosing among three or four; at least two stay in view.
+  const splitContent = visibleCards.length > 0 && visibleCards.every(c => c.previewUrl && c.stage === 'ready' && c.result !== 'answer' && (c.reply || (revealed && c.summary)))
+  const content = splitContent ? contentMode : 'both'
+  const canAlignPages = content !== 'replies' && layout === 'side' && visibleCards.length >= 2 && visibleCards.every(c => c.previewUrl && !['failed', 'cancelled', 'interrupted'].includes(c.stage))
+  // Narrowing down is offered while choosing among three or more; at least two stay in view.
   const canExclude = judging && run.candidates.length > 2 && shown.length > 2
   const exclude = (label: Label): void => { measureCards(); setExcluded(previous => new Set([...previous, label])); if (layout === label) setLayout('side') }
   const restore = (label: Label): void => { measureCards(); setExcluded(previous => { const next = new Set(previous); next.delete(label); return next }) }
   const keyboard = (event: React.KeyboardEvent): void => {
     // Digits focus a version, 0 shows them all; typing in a field is never taken over.
-    if (event.altKey || event.ctrlKey || event.metaKey || event.defaultPrevented || event.nativeEvent.isComposing || !/^[0-4]$/.test(event.key)) return
+    if (event.altKey || event.ctrlKey || event.metaKey || event.defaultPrevented || event.nativeEvent.isComposing || !/^[0-6]$/.test(event.key)) return
     const target = event.target as HTMLElement
     if (target.isContentEditable || target.closest('input, textarea, select, [role="textbox"]')) return
     const index = Number(event.key)
     if (index === 0) { setLayout('side'); event.preventDefault(); return }
     const candidate = run.candidates[index - 1]
-    if (candidate && !excluded.has(candidate.label)) { setLayout(candidate.label); event.preventDefault() }
+    if (candidate && (!judging || !excluded.has(candidate.label))) {
+      if (layout !== candidate.label && target.closest('.ac-card')?.getAttribute('data-label') !== candidate.label) shortcutTarget.current = candidate.label
+      setLayout(candidate.label)
+      event.preventDefault()
+    }
   }
   const continueConversation = sessionId ? (): void => {
     if (!leaveMode(sessionId)) { setErr(t("消息正在提交，请等它结束后继续对话。")); return }
@@ -1309,9 +1343,9 @@ function RunView({ runId, sessionId, initial, compact, onDone, onExpand, onColla
       <Banners run={run} />
       <div className="ac-compare-tools"><button type="button" className="ac-view-trigger" aria-expanded={viewsOpen} aria-controls={viewControlsId}
         onClick={() => setViewsOpen(value => !value)}>{t("视图")} <span aria-hidden="true">⌄</span></button>
-        <div className="ac-view-controls" id={viewControlsId} data-open={viewsOpen}><div className="ac-seg" role="group" aria-label={t("比较布局")} title={t("在卡片里按 1–{0} 专注某一版，按 0 回到全部", { 0: run.candidates.length })}>{(['side', ...run.candidates.filter(c => !excluded.has(c.label) || !judging).map(c => c.label)] as const).map((v) => { const text = v === 'side' ? (run.candidates.length > 2 ? t("全部并排") : t("并排比较")) : t("专注 {0}", { 0: v }); return <button key={v} className={layout === v ? 'on' : ''} aria-pressed={layout === v} data-text={text} data-shortcut={v==='side' ? 0 : LABELS.indexOf(v)+1} onClick={() => setLayout(v)}>{text}</button> })}</div>{!contentOnly && <div className="ac-seg" role="group" aria-label={t("预览尺寸")}>{([['adaptive', t("适应窗口")], ['desktop', t("桌面 1280")], ['phone', t("手机 390")]] as const).map(([value, text]) => <button key={value} className={device === value ? 'on' : ''} aria-pressed={device === value} data-text={text} onClick={() => setDevice(value)}>{text}</button>)}</div>}{canAlignPages && <div className="ac-seg ac-align-pages"><button type="button" aria-pressed={alignPages} className={alignPages ? 'on' : ''} onClick={() => setAlignPages(value => !value)}>{t("对齐网页")}</button></div>}</div><span className="ac-meta">{previewHint}</span></div>
+        <div className="ac-view-controls" id={viewControlsId} data-open={viewsOpen}><div className="ac-seg" role="group" aria-label={t("比较布局")} title={t("在卡片里按 1–{0} 专注某一版，按 0 回到全部", { 0: run.candidates.length })}>{(['side', ...run.candidates.filter(c => !excluded.has(c.label) || !judging).map(c => c.label)] as const).map((v) => { const text = v === 'side' ? (run.candidates.length > 2 ? t("全部并排") : t("并排比较")) : t("专注 {0}", { 0: v }); return <button key={v} className={layout === v ? 'on' : ''} aria-pressed={layout === v} data-text={text} data-shortcut={v==='side' ? 0 : LABELS.indexOf(v)+1} onClick={() => setLayout(v)}>{text}</button> })}</div>{splitContent && <div className="ac-seg ac-switch-content" role="group" aria-label={t("结果内容")}>{([["both",t("回答与网页")],["pages",t("只看网页")],["replies",t("只看回复")]] as const).map(([value,label]) => <button key={value} type="button" aria-pressed={value === content} className={value === content ? "on" : ""} onClick={() => setContentMode(value)}>{label}</button>)}</div>}{!contentOnly && content !== "replies" && <div className="ac-seg" role="group" aria-label={t("预览尺寸")}>{([['adaptive', t("适应窗口")], ['desktop', t("桌面 1280")], ['phone', t("手机 390")]] as const).map(([value, text]) => <button key={value} className={device === value ? 'on' : ''} aria-pressed={device === value} data-text={text} onClick={() => setDevice(value)}>{text}</button>)}</div>}{canAlignPages && <div className="ac-seg ac-align-pages"><button type="button" aria-pressed={alignPages} className={alignPages ? 'on' : ''} onClick={() => setAlignPages(value => !value)}>{t("对齐网页")}</button></div>}</div><span className="ac-meta">{content === "replies" ? t("只看回复") : previewHint}</span></div>
       {previewHosts.length > 0 && <details className="ac-preview-limits"><summary>{t("预览环境与限制")}</summary><p>{independentHosts ? t("候选使用独立本地地址，避免同名 Cookie 相互影响。") : t("这条旧记录的预览没有独立本地域名，两个端口的 Cookie 可能相互影响；建议使用当前版本重新开始比较。")}{t("嵌入页面仍受浏览器的 Cookie 与存储策略限制；登录、外部后端和共享数据库暂不在支持范围内。重新启动预览会更换浏览器地址，页面内临时数据不保留；比较记录和验收截图仍保留。外部标签页可能使用不同的存储上下文。")}</p></details>}
-      <div ref={grid} className={`ac-grid count-${layout === 'side' ? (judging ? shown.length : run.candidates.length) : 1}${layout !== 'side' ? ' focus' : ''}`} data-state={run.state} data-align-pages={canAlignPages && alignPages} onKeyDown={keyboard}>
+      <div ref={grid} className={`ac-grid count-${layout === 'side' ? (judging ? shown.length : run.candidates.length) : 1}${layout !== 'side' ? ' focus' : ''}`} data-state={run.state} data-content={content} data-scroll={layout === "side" && visibleCards.length > 1 && (contentOnly || content === "replies" || (content === "both" && !canAlignPages && visibleCards.some(c => c.result === "answer" || c.result === "files" || c.reply)))} data-align-pages={canAlignPages && alignPages} onKeyDown={keyboard}>
         {run.candidates.map((c) => judging && excluded.has(c.label)
           ? (layout === 'side' ? <ExcludedCard key={c.label} c={c} onRestore={() => restore(c.label)} /> : null)
           : <CandidateCard key={c.label} run={run} c={c} revealed={revealed} picked={revealed && run.choice?.pick === c.label} busy={blocked} act={act} device={device} compact={compact === true} hidden={layout !== 'side' && layout !== c.label} dense={layout === 'side' && (judging ? shown.length : run.candidates.length) > 2} {...(canExclude ? { onExclude: () => exclude(c.label) } : {})} />)}
@@ -1395,7 +1429,7 @@ function AbModeButton({ sessionId }: { sessionId: string }): React.ReactElement 
     mode.collapsed = startWithSettingsFolded()
     saveMode(sessionId, { ...mode.preferences, enabled: !enabled }); inputShell(sessionId)?.focus?.()
   }
-  return <><Styles /><button className={`ac-mode-btn${enabled ? ' on' : ''}`} onClick={toggle} disabled={!mode.loaded || mode.loading || !!capabilityError} aria-pressed={enabled} title={capabilityError ?? (enabled ? t("A|B 对比模式已开启，点此退出") : t("开启 A|B 对比模式，在主对话里同时运行 2–4 版"))} aria-label={t("A|B 对比模式")}><span aria-hidden="true" className="ac-mode-letters"><b>A</b>|<b>B</b></span></button></>
+  return <><Styles /><button className={`ac-mode-btn${enabled ? ' on' : ''}`} onClick={toggle} disabled={!mode.loaded || mode.loading || !!capabilityError} aria-pressed={enabled} title={capabilityError ?? (enabled ? t("A|B 对比模式已开启，点此退出") : t("开启 A|B 对比模式，在主对话里同时运行 2–6 版"))} aria-label={t("A|B 对比模式")}><span aria-hidden="true" className="ac-mode-letters"><b>A</b>|<b>B</b></span></button></>
 }
 function comparisonLocation(run: Run): string | undefined {
   return run.target?.kind === 'folder' ? run.target.folder : run.baseline.repoRoot
@@ -1413,7 +1447,7 @@ function History({ sessionId, data, open, busy, failed, scope, query, onScope, o
   const dateLabel = (time: number): string => time > 0 ? dates.format(time) : t("时间未知")
   const meta = data?.history, outdated = data !== undefined && meta?.version !== 1
   const recordCount = meta?.total === 1 ? t("1 条") : meta ? String(meta.total) + t(" 条") : ''
-  const comparisonNoun = meta?.total === 1 && currentLocale() === 'en' ? 'comparison' : t("次比较")
+  const comparisonNoun = meta?.total === 1 ? t("次比较", { count: 1 }) : t("次比较")
   const rows = [...(data?.runs ?? []), ...(data?.legacy ?? [])].sort((a, b) => b.createdAt - a.createdAt || (a.runId === b.runId ? 0 : a.runId < b.runId ? 1 : -1))
   return (
     <section ref={region} className="ac-history" aria-label={t("比较记录列表")} aria-busy={busy} tabIndex={-1}>

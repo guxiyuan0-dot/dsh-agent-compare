@@ -119,7 +119,7 @@ export function StepsToggle({ trace, open, onToggle, busy, id, steps = 0, starte
     <svg className="ac-steps-icon" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><circle cx="3" cy="3.5" r="1.3" /><circle cx="3" cy="7" r="1.3" /><circle cx="3" cy="10.5" r="1.3" /><path d="M6 3.5h6M6 7h6M6 10.5h4" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" /></svg>
     <span className="ac-steps-title">{open ? t('收起过程') : t('过程')}</span>
     {now && <span className="ac-steps-now"><span className="ac-shimmer">{now}</span></span>}
-    {summary && <span className="ac-steps-count">{summary}</span>}
+    {summary && <span className="ac-steps-count" title={summary}>{summary}</span>}
     <svg className="ac-steps-chevron" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M4 2.5L7.5 6 4 9.5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
   </button>
 }

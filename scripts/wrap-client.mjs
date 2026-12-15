@@ -37,4 +37,4 @@ ${body}
 `
 await mkdir('lib', { recursive: true })
 await writeFile('lib/client.js', out)
-console.log(`lib/client.js: ${out.length} bytes`)
+console.log(`lib/client.js: ${Buffer.byteLength(out)} bytes`)

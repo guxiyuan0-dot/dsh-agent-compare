@@ -249,7 +249,7 @@ export const CANDIDATES = `
 .ac-steps-chevron{flex:none;color:currentColor;opacity:.75;transition:transform .22s var(--ac-v-out)}.ac-steps-toggle.open .ac-steps-chevron{transform:rotate(90deg)}
 .ac-steps-title{flex:none;white-space:nowrap;font-weight:600}
 .ac-steps-now{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ac-fg)}
-.ac-steps-count{flex:none;color:var(--ac-fg2);font-variant-numeric:tabular-nums;white-space:nowrap}
+.ac-steps-count{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;color:var(--ac-fg2);font-variant-numeric:tabular-nums;white-space:nowrap}
 .ac-steps-empty{margin:0;padding:10px 12px;font-size:12.5px;color:var(--ac-fg2)}
 @keyframes ac-step-blink{50%{opacity:.25}}
 /* the newest steps, live under the whale */
@@ -301,15 +301,15 @@ export const CANDIDATES = `
 @media(max-width:600px){.ac-card>.ac-reply{order:1}.ac-card>.ac-card-evidence{order:2}.ac-card:has(>:is(.ac-browser,.ac-shotwrap,.ac-result))>:is(.ac-steps-bar,.ac-steps){order:1}.ac-card:has(>:is(.ac-browser,.ac-shotwrap,.ac-result))>.ac-steps-bar{margin-top:4px}}
 /* one version in focus on a wide window: what it said on the left, what it built on the right, with equal standing */
 @media(min-width:1100px){
-.ac-sheet .ac-grid.focus>.ac-card:not([hidden]):has(>.ac-reply):has(>:is(.ac-browser,.ac-shotwrap,.ac-result)){display:grid;grid-template-columns:minmax(300px,.4fr) minmax(0,1fr);grid-template-rows:auto auto auto 1fr auto;align-items:start}
-.ac-sheet .ac-grid.focus>.ac-card:has(>.ac-reply)>.ac-card-head{grid-column:1/-1;grid-row:1}
-.ac-sheet .ac-grid.focus>.ac-card:has(>.ac-reply)>.ac-steps-bar{grid-column:1;grid-row:2;margin-top:4px}
-.ac-sheet .ac-grid.focus>.ac-card:has(>.ac-reply)>.ac-steps{grid-column:1;grid-row:3}
-.ac-sheet .ac-grid.focus>.ac-card:has(>.ac-reply)>.ac-reply{grid-column:1;grid-row:4;margin-top:6px}
-.ac-sheet .ac-grid.focus>.ac-card:has(>.ac-reply)>:is(.ac-browser,.ac-shotwrap,.ac-result){grid-column:2;grid-row:2/5;align-self:stretch;margin-top:6px;border-radius:14px 0 0 14px;overflow:hidden}
-.ac-sheet .ac-grid.focus>.ac-card:has(>.ac-reply)>.ac-card-evidence{grid-column:1/-1;grid-row:5}
-.ac-sheet .ac-grid.focus>.ac-card:has(>.ac-reply)>.ac-reply.folded .ac-reply-body{max-height:none;-webkit-mask:none;mask:none}
-.ac-sheet .ac-grid.focus>.ac-card:has(>.ac-reply)>.ac-reply .ac-reply-more{display:none}
+.ac-sheet .ac-grid.focus[data-content=both]>.ac-card:not([hidden]):has(>.ac-reply):has(>:is(.ac-browser,.ac-shotwrap,.ac-result)){display:grid;grid-template-columns:minmax(300px,.4fr) minmax(0,1fr);grid-template-rows:auto auto auto 1fr auto;align-items:start}
+.ac-sheet .ac-grid.focus[data-content=both]>.ac-card:has(>.ac-reply)>.ac-card-head{grid-column:1/-1;grid-row:1}
+.ac-sheet .ac-grid.focus[data-content=both]>.ac-card:has(>.ac-reply)>.ac-steps-bar{grid-column:1;grid-row:2;margin-top:4px}
+.ac-sheet .ac-grid.focus[data-content=both]>.ac-card:has(>.ac-reply)>.ac-steps{grid-column:1;grid-row:3}
+.ac-sheet .ac-grid.focus[data-content=both]>.ac-card:has(>.ac-reply)>.ac-reply{grid-column:1;grid-row:4;margin-top:6px}
+.ac-sheet .ac-grid.focus[data-content=both]>.ac-card:has(>.ac-reply)>:is(.ac-browser,.ac-shotwrap,.ac-result){grid-column:2;grid-row:2/5;align-self:stretch;margin-top:6px;border-radius:14px 0 0 14px;overflow:hidden}
+.ac-sheet .ac-grid.focus[data-content=both]>.ac-card:has(>.ac-reply)>.ac-card-evidence{grid-column:1/-1;grid-row:5}
+.ac-sheet .ac-grid.focus[data-content=both]>.ac-card:has(>.ac-reply)>.ac-reply.folded .ac-reply-body{max-height:none;-webkit-mask:none;mask:none}
+.ac-sheet .ac-grid.focus[data-content=both]>.ac-card:has(>.ac-reply)>.ac-reply .ac-reply-more{display:none}
 }
 .ac-page-note{display:flex;align-items:center;gap:8px;padding:8px 14px 0;font-size:12px;color:var(--ac-fg2)}.ac-page-note .ac-spin{color:var(--ac-v-brand)}
 .ac-empty.compact{flex:none;min-height:0;padding:4px 10px 12px}
