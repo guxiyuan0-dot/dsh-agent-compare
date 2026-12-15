@@ -79,6 +79,20 @@ describe('project profiles', () => {
 describe('candidate prompts by workspace', () => {
   const [conservative, bold] = DEFAULT_STRATEGIES
 
+  it('uses the task for reply language across workspaces and styles, allowing an explicit override', () => {
+    for (const kind of ['folder', 'repository'] as const) {
+      for (const strategy of DEFAULT_STRATEGIES) {
+        for (const task of ['给商品列表增加搜索', 'Explain this code: 你好()', '请用法语回复。']) {
+          const prompt = candidatePrompt(task, strategy, 'own-root', 'Earlier message in another language', { kind })
+          expect(prompt).toContain(task)
+          expect(prompt.match(/Write your answer and any change summary in the language of the user’s task/g)).toHaveLength(1)
+          expect(prompt).toContain('unless the user explicitly asks for a different language')
+          expect(prompt.indexOf('Write your answer')).toBeGreaterThan(prompt.indexOf('</main-conversation>'))
+        }
+      }
+    }
+  })
+
   it('starts a folder request from an empty directory and allows a plain answer', () => {
     const prompt = candidatePrompt('背一下乘法口诀表', conservative, 'own-root', undefined, { kind: 'folder' })
     expect(prompt).toContain('Request:\n背一下乘法口诀表')
