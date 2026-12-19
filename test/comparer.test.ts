@@ -219,9 +219,12 @@ describe.concurrent('comparison run', () => {
     const a = done.candidates[0]!
     expect(a.stage).toBe('failed')
     expect(a.error?.stage).toBe('installing')
-    expect(a.install?.failure?.kind).toBe('lockfile')
-    expect(a.error?.message).toMatch(/锁文件与依赖定义不一致/)
-    await expect(comparer.retryVerification(runId, 'A')).rejects.toThrow('锁文件不一致')
+    // A frozen install failing is not, by itself, proof of a lockfile mismatch.
+    // Only an explicit package-manager error code may produce lockfile guidance.
+    expect(a.install?.frozen).toBe(true)
+    expect(a.install?.failure?.kind).toBe('unknown')
+    expect(a.install?.failure?.summary).toBe('依赖安装失败，原因尚未确定')
+    expect(a.error?.message).not.toMatch(/锁文件与依赖定义不一致/)
     expect(done.candidates[1]!.stage).toBe('ready')
     await comparer.cleanup(runId)
   }, T)

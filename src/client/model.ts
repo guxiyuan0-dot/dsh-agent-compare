@@ -3,7 +3,13 @@ import type { WindowsCompatEvidence } from './windows-compat.js'
 export type Stage = 'queued' | 'preparing' | 'generating' | 'sealing' | 'installing' | 'verifying' | 'previewing' | 'ready' | 'failed' | 'stopping' | 'cancelled' | 'interrupted'
 export interface Check { name: string; outcome: 'passed' | 'failed' | 'skipped' | 'timeout'; reason?: string; durationMs: number; steps?: Array<{ label: string; ok: boolean; detail?: string }> }
 export interface Route { provider?: string; model?: string }
-export interface InstallFailure { kind: string; summary: string; hint: string; code?: string; diagnostic?: string }
+export interface InstallFailure {
+  kind: 'network' | 'authentication' | 'filesystem' | 'runtime' | 'lockfile' | 'timeout' | 'cancelled' | 'unknown'
+  summary: string
+  hint: string
+  code?: string
+  diagnostic?: string
+}
 export interface VerificationRuntime { hostNode: string; platform: string; packageManager: string; packageManagerVersion?: string; windowsProcessCompat?: WindowsCompatEvidence }
 export interface VerificationAttempt { recordedAt: number; durationMs?: number; install?: { failure?: InstallFailure; outcome?: string; runtime?: VerificationRuntime }; error?: { message: string }; checks?: Check[] }
 export type ProjectProfile = 'vite' | 'node-web' | 'node' | 'static' | 'files'
@@ -60,6 +66,7 @@ export interface Cand {
   progress?: { steps: number; lastAction?: string; lastActivityAt: number; tokens?: number }
   salvageable?: boolean
   canRetryVerification?: boolean
+  hasSealedCandidate?: boolean
   commandMissing?: boolean
   install?: { failure?: InstallFailure; frozen: boolean; runtime?: VerificationRuntime; prewarmed?: boolean; durationMs?: number }
   verificationHistory?: VerificationAttempt[]

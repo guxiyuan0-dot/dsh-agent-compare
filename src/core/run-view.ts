@@ -5,11 +5,23 @@ import { checksScore } from './checks.ts'
 import { fileTransferDirectory } from './file-transfer.ts'
 import { COMMAND_MISSING } from './project-process.ts'
 import { maskStyle } from './trace.ts'
+import { MODEL_FAILURE } from './text.ts'
 import type { Acceptance, AgentRoute, Candidate, CandidateLabel, CandidateStage, CheckResult, PreviewInfo, RunRecord, Strategy, Usage, Verdict } from './types.ts'
 
 const REVEALED_STATES = new Set(['revealed', 'adopting', 'adopted', 'recovery'])
 /** Shared by every sealing failure that found no change in the copy. */
 export const NO_CHANGES = '没有改动任何文件'
+
+/** Only exact, backend-authored no-change summaries may suppress salvage. */
+function isKnownNoChanges(error: Candidate['error']): boolean {
+  const firstLine = error?.message.split('\n')[0] ?? ''
+  return firstLine === 'Agent 没有改动任何文件.'
+    || firstLine === 'Agent 没有改动任何文件。'
+    || firstLine === MODEL_FAILURE
+    || firstLine === '宿主在这一步进行时停止了；副本里没有改动任何文件。'
+    || /^超出生成时间预算（\d+ 分钟）时还没有改动任何文件。$/.test(firstLine)
+    || /^Agent 没有正常结束（[^\r\n]*），也没有改动任何文件。$/.test(firstLine)
+}
 
 export function canRetryVerification(r: RunRecord, c: Candidate): boolean {
   return (r.state === 'judging' || r.state === 'interrupted') && ['failed', 'interrupted', 'cancelled'].includes(c.stage)
@@ -115,6 +127,8 @@ export interface PublicCandidate {
   readonly install?: Candidate['install']
   readonly verificationHistory?: Candidate['verificationHistory']
   readonly canRetryVerification: boolean
+  /** A sealed candidate copy and its recorded patch are still present; this does not imply retry eligibility. */
+  readonly hasSealedCandidate: boolean
   /** The failure was a project command that could not be found, so installing a runtime may let a retry pass. */
   readonly commandMissing?: true
   readonly hasScreenshot: boolean
@@ -185,7 +199,7 @@ export function publicView(r: RunRecord): PublicRun {
       hasMobileScreenshot: c.mobileScreenshot !== undefined,
       // A copy sealed with no change has nothing to verify: offering it would only repeat the same failure.
       salvageable: (r.state === 'judging' || r.state === 'interrupted') && (c.stage === 'failed' || c.stage === 'interrupted')
-        && (c.error?.stage === 'generating' || c.error?.stage === 'sealing') && !candidate.error?.message.includes(NO_CHANGES)
+        && (c.error?.stage === 'generating' || c.error?.stage === 'sealing') && !isKnownNoChanges(candidate.error)
         && c.dir !== undefined && existsSync(c.dir),
       canReopenPreview: c.stage === 'ready' && c.preview === undefined && c.result === undefined && c.dir !== undefined && existsSync(c.dir),
       ...(candidate.result === undefined || c.stage !== 'ready' ? {} : { result: candidate.result }),
@@ -195,6 +209,9 @@ export function publicView(r: RunRecord): PublicRun {
       ...(candidate.result !== 'answer' && candidate.summary && c.stage !== 'generating' && c.stage !== 'queued' && c.stage !== 'preparing' ? { reply: shownText(candidate.summary) } : {}),
       ...(candidate.result === 'files' && c.stage === 'ready' && candidate.touchedFiles ? { resultFiles: candidate.touchedFiles.slice(0, 500) } : {}),
       canRetryVerification: canRetryVerification(r, c),
+      hasSealedCandidate: c.dir !== undefined && existsSync(c.dir) && c.ownerToken !== undefined
+        && c.candidateCommit !== undefined && c.candidateTree !== undefined
+        && c.patchFile !== undefined && existsSync(c.patchFile) && c.patchSha256 !== undefined,
       ...(c.error?.message.includes(COMMAND_MISSING) ? { commandMissing: true as const } : {}),
       ...(c.install === undefined ? {} : { install: c.install }),
       ...(c.verificationHistory === undefined ? {} : { verificationHistory: c.verificationHistory }),

@@ -12,6 +12,7 @@
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { CSS } from './styles.js'
 import { readApiResponse } from './api-response.js'
+import { failureCodeExplanation, failureErrorTypeLabel, failureGuidance, failureKindLabel, failureSummaryText } from './failure-guidance.js'
 import { modelListResponse, setupResponse } from './setup-response.js'
 import type { Route, Setup, Cand, Run, CopyPlan, ListResult, ModelItem } from './model.js'
 import { PIPELINE, STAGE_TEXT, ERROR_STAGE, STATE_TEXT, ACTIVE, LIVE_POLL, REVEALED, fmt, elapsed, busyStage, routeText, when, StagePill, Track, Checks, Verdict } from './candidate-evidence.js'
@@ -463,36 +464,43 @@ function CandidateCard({ run, c, revealed, picked, busy, act, device, compact, h
         </div>
       ) : c.error || c.canRetryVerification ? (
         <div className={`ac-fail${c.stage === 'interrupted' ? ' interrupted' : ''}`}>
-          {c.install?.failure && <FailureMark kind={c.install.failure.kind}/>}
-          <b>{t(c.install?.failure?.summary) ?? (c.error ? (stage => c.stage === 'interrupted' ? `${stage}${t("时中断")}` : c.stage === 'cancelled' ? t("{0}已停止", { 0: stage }) : t("{0}失败", { 0: stage }))(t(ERROR_STAGE[c.error.stage]) ?? t(STAGE_TEXT[c.error.stage]) ?? c.error.stage) : t("验收已停止"))}</b>
-          {(c.error || c.install?.failure) && <div className="ac-failure-explanation">
+          {revealed && c.install?.failure && <FailureMark kind={c.install.failure.kind}/>}
+          <b>{c.stage === 'interrupted' && c.error
+            ? `${t(ERROR_STAGE[c.error.stage]) ?? t(STAGE_TEXT[c.error.stage]) ?? c.error.stage}${t("时中断")}`
+            : !revealed ? t("候选版本未能完成当前步骤；详细错误信息将在盲选揭晓后显示。")
+              : c.install?.failure ? t(failureSummaryText(c.install.failure.summary))
+                : c.error ? t("系统遇到错误，具体原因尚未确定") : t("验收已停止")}</b>
+          {revealed && (c.error || c.install?.failure) && <div className="ac-failure-explanation">
             <section className="ac-failure-technical" aria-label={t("技术视角")}>
               <b>{t("技术视角")}</b>
-              <p><b>{t("Error Type：")}</b>{c.error?.message.match(/^([A-Za-z]+Error):/)?.[1] ?? c.install?.failure?.kind ?? t("未提供")}</p>
-              <p><b>{t("Error Code：")}</b>{c.error?.message.match(/\b(E[A-Z0-9_]+)\b/)?.[1] ?? c.install?.failure?.code ?? t("无可用错误代码")}</p>
-              <p><b>{t("Original Error：")}</b></p>
-              <pre className="ac-install-log" tabIndex={0}>{c.error?.message ?? (revealed ? c.install?.failure?.diagnostic : undefined) ?? c.install?.failure?.hint ?? t("原始错误详情在揭晓后可查看，当前显示已脱敏的错误信息。")}</pre>
+              <p><b>{t("错误类型：")}</b>{revealed ? (c.install?.failure ? t(failureKindLabel(c.install.failure.kind)) : t(failureErrorTypeLabel(c.error?.name))) : t("盲选揭晓后显示")}</p>
+              <p><b>{t("错误代码：")}</b>{revealed ? <>{c.error?.code ?? c.install?.failure?.code ?? t("无可用错误代码")}（{t(failureCodeExplanation(c.install?.failure?.code ?? c.error?.code) ?? "暂未提供此错误代码的中文释义；请结合技术日志确认。")}）</> : t("盲选揭晓后显示")}</p>
+              <p><b>{t("原始错误说明：")}</b></p>
+              <pre className="ac-install-log" tabIndex={0}>{revealed ? t(c.install?.failure ? failureSummaryText(c.install.failure.summary) : "系统返回了错误，具体原因尚未确定；请查看下方原始技术日志。") : t("原始错误详情在揭晓后可查看，当前显示已脱敏的错误信息。")}</pre>
               <details className="ac-details"><summary>{t("查看详细技术日志")}</summary>
-                {c.install?.failure?.diagnostic && revealed ? <pre className="ac-install-log" tabIndex={0}>{c.install.failure.diagnostic}</pre> : <p className="ac-meta">{t("完整日志可能包含候选特定信息，盲选揭晓后显示。")}</p>}
-                {c.error && <CopyButton text={c.error.message} label={t("复制错误信息")} />}
+                {revealed && c.install?.failure?.diagnostic ? <pre className="ac-install-log" tabIndex={0}>{c.install.failure.diagnostic}</pre> : revealed && c.error?.message ? <pre className="ac-install-log" tabIndex={0}>{c.error.message}</pre> : <p className="ac-meta">{t("完整日志可能包含候选特定信息，盲选揭晓后显示。")}</p>}
+                {revealed && c.error?.message && !c.install?.failure && <CopyButton text={c.error.message} label={t("复制原始技术错误")} />}
+                {revealed && c.error && !c.install?.failure && <CopyButton text={`${t("错误类型：")}${t(failureErrorTypeLabel(c.error.name))}\n${t("错误代码：")}${c.error.code ?? t("无可用错误代码")}（${t(failureCodeExplanation(c.error.code) ?? "暂未提供此错误代码的中文释义；请结合技术日志确认。")}）\n${t("原始错误：")}${t("系统返回了错误，具体原因尚未确定；请查看下方原始技术日志。")}\n${t("下一步操作：")}${t("目前无法确认原候选是否具备重新验收条件。请展开技术日志确认原因，修复问题后再开始新的比较。")}`} label={t("复制错误说明")} />}
+                 {revealed && c.install?.failure && <CopyButton text={`${t("错误类型：")}${t(failureKindLabel(c.install.failure.kind))}\n${t("错误代码：")}${c.install.failure.code ?? t("无可用错误代码")}（${t(failureCodeExplanation(c.install.failure.code) ?? "暂未提供此错误代码的中文释义；请结合技术日志确认。")}）\n${t("原始错误：")}${t(failureSummaryText(c.install.failure.summary))}\n${t("下一步操作：")}${t(failureGuidance(c.install.failure, c.salvageable, c.canRetryVerification, c.hasSealedCandidate).nextStep)}`} label={t("复制错误说明")} />}
+                 {revealed && c.install?.failure?.diagnostic && <CopyButton text={c.install.failure.diagnostic} label={t("复制原始技术日志")} />}
                 <button type="button" className="ac-text-btn" onClick={() => setStepsOpen(true)}>{t("展开执行过程日志")}</button>
               </details>
             </section>
             <section className="ac-failure-user" aria-label={t("用户视角")}>
               <b>{t("用户视角")}</b>
-              <p><b>{t("What Happened：")}</b>{c.install?.failure ? <><Diagnostic text={c.install.failure.hint} />{c.install.failure.code ? `（${c.install.failure.code}）` : ''}</> : c.error?.stage === 'sealing' && c.error.message.includes('没有改动任何文件') ? t("本次执行没有检测到可封存的文件改动，因此无法生成可验收的代码版本。") : c.error?.message.match(/\b(E[A-Z0-9_]+)\b/)?.[1] === 'ENOSPC' ? t("磁盘空间不足，系统无法完成文件封存或写入。") : ['EACCES', 'EPERM'].includes(c.error?.message.match(/\b(E[A-Z0-9_]+)\b/)?.[1] ?? '') ? t("系统没有足够的文件或目录权限，无法完成当前操作。") : c.error?.message.match(/\b(E[A-Z0-9_]+)\b/)?.[1] === 'EBUSY' ? t("需要操作的文件或目录正被其他进程占用。") : c.error?.message.match(/\b(E[A-Z0-9_]+)\b/)?.[1] === 'ENOENT' ? t("需要的文件或目录不存在，操作无法继续。") : t("系统在{0}阶段遇到了错误，当前候选版本未能完成该步骤。", { 0: t(ERROR_STAGE[c.error?.stage ?? 'failed'] ?? STAGE_TEXT[c.error?.stage ?? 'failed'] ?? 'failed') })}</p>
-              <p><b>{t("Suggested Actions：")}</b>{c.salvageable ? t("可以先验收已经写入的改动，再根据验收结果决定是否采用。") : c.canRetryVerification ? t("修复当前环境或配置问题后，可以重新验收，不需要重新生成代码。") : ['EACCES', 'EPERM'].includes(c.error?.message.match(/\b(E[A-Z0-9_]+)\b/)?.[1] ?? '') ? t("检查项目目录和文件权限后，再重新运行。") : c.error?.message.match(/\b(E[A-Z0-9_]+)\b/)?.[1] === 'ENOSPC' ? t("清理磁盘空间后，再重新运行封存步骤。") : c.error?.message.match(/\b(E[A-Z0-9_]+)\b/)?.[1] === 'EBUSY' ? t("关闭正在占用相关文件的程序后，再重新运行。") : c.error?.stage === 'preparing' ? t("检查项目目录权限和 Git 工作区状态后，再重新运行比较。") : c.error?.stage === 'generating' ? t("检查模型服务或任务执行情况，确认原因后重新运行。") : c.error?.stage === 'sealing' ? t("检查项目目录权限、磁盘空间及 Git 状态，然后重新运行。") : t("根据错误信息检查依赖、构建或页面运行环境，再重新验收。")}</p>
+              <p><b>{t("发生了什么：")}</b>{t(failureGuidance(c.install?.failure, c.salvageable, c.canRetryVerification, c.hasSealedCandidate).happened)}</p>
+              <p><b>{t("下一步操作：")}</b>{t(failureGuidance(c.install?.failure, c.salvageable, c.canRetryVerification, c.hasSealedCandidate).nextStep)}</p>
             </section>
             <section className="ac-failure-retention" aria-label={t("文件保留情况")}>
               <b>{t("文件保留情况")}</b>
-              <p>{c.salvageable ? t("候选副本中已经写入的改动仍然保留，可以继续验收。") : c.canRetryVerification ? t("已经封存的代码和验收记录仍然保留，可以重新验收。") : c.error?.stage === 'sealing' && c.error.message.includes('没有改动任何文件') ? t("没有检测到文件改动，因此没有可供保留或验收的代码。") : t("目前无法确认是否存在可继续验收的已封存代码；请查看详细技术日志。")}</p>
+              <p>{t(failureGuidance(c.install?.failure, c.salvageable, c.canRetryVerification, c.hasSealedCandidate).retention)}</p>
             </section>
           </div>}
-          {c.canRetryVerification && <div className="ac-salvage"><span>{c.commandMissing ? t("缺少运行环境时，先在设置区一键安装，再重新验收；不重新生成。") : t("保留已封存代码与共同验收，不重新生成。")}</span><button className="ac-btn primary sm" disabled={busy} onClick={() => act('retryVerification', { label: c.label })}>{t("重新验收 ")}{c.label}</button></div>}
+          {revealed && c.canRetryVerification && <div className="ac-salvage"><span>{c.commandMissing ? t("缺少运行环境时，先在设置区一键安装，再重新验收；不重新生成。") : t("保留已封存代码与共同验收，不重新生成。")}</span><button className="ac-btn primary sm" disabled={busy} onClick={() => act('retryVerification', { label: c.label })}>{t("重新验收 ")}{c.label}</button></div>}
           {revealed && c.install?.failure?.diagnostic && <details className="ac-details"><summary>{t("查看安装日志")}</summary><pre className="ac-install-log" tabIndex={0}>{c.install.failure.diagnostic}</pre></details>}
           {c.salvageable && (
             <div className="ac-salvage">
-              <span>{t("副本里还保留着它已经写的改动，可以照样封存并跑完整验收，由验收结果决定能否采用。")}</span>
+              {revealed && <span>{t("副本里还保留着它已经写的改动，可以照样封存并跑完整验收，由验收结果决定能否采用。")}</span>}
               <button className="ac-btn primary sm" disabled={busy} onClick={() => act('salvage', { label: c.label })}>{t("验收已写的改动")}</button>
             </div>
           )}
@@ -817,7 +825,7 @@ function ActionBar({ run, sessionId, busy, pending, act, onDone, onContinue, exc
           <div className="ac-bar">
             <span className="ac-bar-text">{text}</span>
             <div className="ac-pick-options">
-              {choosable.map(c => <button key={c.label} className="ac-btn primary ac-pick-option" data-label={c.label} disabled={busy} onClick={() => act('choose', { pick:c.label })}>{t("选 ")}{c.label}</button>)}
+              {choosable.map(c => <button key={c.label} className="ac-btn primary ac-pick-option" data-label={c.label} disabled={busy} onClick={() => act('choose', { pick:c.label })}>{t("选 {0}", { 0: c.label })}</button>)}
               <button className="ac-btn ac-pick-none" disabled={busy} onClick={() => act('choose', { pick:'none' })}>{t("都不满意")}</button>
             </div>
           </div>
