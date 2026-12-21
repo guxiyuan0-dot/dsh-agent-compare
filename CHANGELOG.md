@@ -1,5 +1,22 @@
 # Changelog
 
+## 4.0.0
+
+- Add DSH 0.3.0-rc.2 alongside 0.3.0-rc.1 and the existing 0.2 range. Later 0.3 builds still need separate verification.
+- Compare two to six versions. Start with two styles on the current model, then expand the settings to change models, styles, shared context or limits.
+- Switch between live pages and written replies. Scroll long answers independently in the desktop two-column view while keeping natural page scrolling on narrow screens.
+- Choose from eleven interface languages, including Russian and a right-to-left Arabic interface. Missing translations fall back to English and provider diagnostics retain their original text. The task language guides answers and summaries unless you request another language.
+- See a draft token estimate before sending. An optional per-version threshold requests a stop based on cumulative usage reported by the host. Delayed or missing reports can allow overruns. The estimate excludes context, tools and output.
+- Review the failure stage, suggested next step and retained files. Choose a working-copy folder when configuration and environment variables leave it unset. Restart DSH to switch folders. Existing records remain in the original location.
+- Explore the [gallery](docs/storefront-gallery.md) and [recording notes](docs/demo.md). Thanks to the [contributors](CONTRIBUTORS.md) who reported problems, tested workflows and contributed changes.
+
+## 3.7.1
+
+- Support DSH 0.3.0-rc.1 alongside the existing 0.2 range. Other 0.3 builds require separate verification.
+- Start a comparison directly in an empty chat and return to it from the sidebar. The session marker does not request an extra model response. Thanks to @yyhiko10-boop for #243.
+- View and copy the active storage root in the copy space panel. The guide explains configuration precedence, restart and access to existing records. Thanks to @918521263yang-droid for #252.
+- Preview a unique nested `index.html` when the root has no HTML page. Styles and scripts resolve relative to the page. Multiple nested entries remain file results. Thanks to @Haooo-10086 for #255.
+
 ## 3.6.5
 
 - A Node project whose npm, pnpm or Yarn cannot be found can install a private Node.js 24.23.0 with one click from the A|B settings. The settings name the version and the folder before the install starts. The archive comes from npmmirror first, then nodejs.org, and must match the official SHA-256 built into the plugin; its Corepack provides pnpm and Yarn. A project whose package manager the system already provides never uses it and runs exactly as before. To remove the runtime, delete `<AgentCompare home>/node`. Thanks to @Ares-hl for #237 and #242.

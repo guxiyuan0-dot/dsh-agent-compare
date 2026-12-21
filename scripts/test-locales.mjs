@@ -210,6 +210,7 @@ try {
   const failedCandidate = page.getByRole('region', { name: 'Candidate B', exact: true })
   check(await failedCandidate.getByText('This candidate could not complete the current step. Candidate-specific error details appear after the blind reveal.', { exact: true }).isVisible(), 'English failure titles must hide candidate-specific errors before the blind reveal')
   check((await page.locator('.ac-bar-text').first().innerText()).includes('usable preview. Changes'), 'English sentences assembled from separate strings must keep their spacing')
+  check((await page.locator('.ac-bar-text').first().innerText()).includes('usable preview. Review the cause'), 'English generic failure guidance must keep its spacing')
   check(await failedCandidate.locator('.ac-fail').evaluate(element => !/mono/i.test(getComputedStyle(element).fontFamily)), 'failure explanations must use the interface font; raw logs stay monospace')
   check(await page.getByRole('button', { name: 'Compare again', exact: true }).isVisible(), 'English failures must offer repeating the same requirement')
   await open('reverted-history')

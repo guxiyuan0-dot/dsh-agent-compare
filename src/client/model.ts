@@ -29,9 +29,9 @@ export interface ProjectSetup {
   reason?: string
   warning?: string
 }
-export interface Setup { pluginVersion?: string; dshVersion?: string; projectProcess?: { platform: string; windowsCompatControl: boolean }; capabilities?: { ok: boolean; missing: string[]; warnings: string[] }; current: Route; generationMinutes: number; project?: ProjectSetup }
-export type Label = 'A' | 'B' | 'C' | 'D'
-export const LABELS: readonly Label[] = ['A', 'B', 'C', 'D']
+export interface Setup { tokenBudgetSupported?: boolean; pluginVersion?: string; dshVersion?: string; projectProcess?: { platform: string; windowsCompatControl: boolean }; capabilities?: { ok: boolean; missing: string[]; warnings: string[] }; current: Route; generationMinutes: number; project?: ProjectSetup }
+export const LABELS = ['A', 'B', 'C', 'D', 'E', 'F'] as const
+export type Label = typeof LABELS[number]
 /** Why a pick won; the host keeps the same list. */
 export type PickReason = 'layout' | 'look' | 'interaction' | 'wording' | 'complete' | 'robust' | 'simple' | 'fast'
 export const PICK_REASONS: ReadonlyArray<{ id: PickReason; name: string }> = [
@@ -62,8 +62,10 @@ export interface Cand {
   usage?: { kind: 'reported'; totalTokens?: number; inputTokens?: number; outputTokens?: number; cacheReadTokens?: number; cacheWriteTokens?: number } | { kind: 'unknown'; reason: string }
   hasScreenshot?: boolean
   hasMobileScreenshot?: boolean
-  generation?: { ended: 'completed' | 'budget' | 'agent-stopped'; stopReason?: string }
+  tokenStatus?: 'near' | 'reached' | 'unknown'
+  generation?: { ended: 'completed' | 'budget' | 'token-budget' | 'agent-stopped'; stopReason?: string }
   progress?: { steps: number; lastAction?: string; lastActivityAt: number; tokens?: number }
+  failureRetention?: 'unchanged' | 'sealed' | 'stop-unconfirmed'
   salvageable?: boolean
   canRetryVerification?: boolean
   hasSealedCandidate?: boolean
@@ -87,7 +89,7 @@ export interface Run {
   sessionId?: string
   /** The comparison ran in a built-in example repository. */
   example?: boolean
-  budget?: { generationMs: number }
+  budget?: { generationMs: number; tokenBudget?: number }
   /** What both candidates received from the main conversation. */
   conversationContext?: { mode: 'recent' | 'selected'; messages: number; chars: number; truncated: boolean; text: string }
   /** Whether the owning conversation's log holds this comparison's current result. */

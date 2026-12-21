@@ -28,11 +28,6 @@ function errorOf(error: StageError | undefined): StageError | undefined {
       || /^超出生成时间预算（\d+ 分钟）时还没有改动任何文件。$/.test(firstLine)
     if (knownNoChange) return { stage: error.stage, message: firstLine }
   }
-  // This is baseline project configuration, not candidate identity. Keep the
-  // established package-manager readiness explanation visible to users.
-  if (error.stage === 'preparing' && error.message.startsWith('项目包管理器未就绪：')) {
-    return { stage: error.stage, message: error.message.split('\n')[0]!.slice(0, 500) }
-  }
   if (error.stage === 'generating' && error.message.startsWith(MODEL_FAILURE)) {
     return { stage: error.stage, message: `${MODEL_FAILURE}服务的原始返回在揭晓后显示。` }
   }
