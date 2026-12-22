@@ -225,6 +225,10 @@ export function publicView(r: RunRecord): PublicRun {
       ...(candidate.result !== 'answer' && candidate.summary && c.stage !== 'generating' && c.stage !== 'queued' && c.stage !== 'preparing' ? { reply: shownText(candidate.summary) } : {}),
       ...(candidate.result === 'files' && c.stage === 'ready' && candidate.touchedFiles ? { resultFiles: candidate.touchedFiles.slice(0, 500) } : {}),
       canRetryVerification: canRetryVerification(r, c),
+      hasSealedCandidate: Boolean(
+        c.candidateCommit && c.candidateTree && c.patchSha256
+        && c.patchFile && c.touchedFiles?.length
+      ),
       ...(c.error?.message.includes(COMMAND_MISSING) ? { commandMissing: true as const } : {}),
       ...(c.install === undefined ? {} : { install: c.install }),
       ...(c.verificationHistory === undefined ? {} : { verificationHistory: c.verificationHistory }),
